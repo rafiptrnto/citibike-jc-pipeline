@@ -111,4 +111,8 @@ def purge_gbfs_raw(conn, keep_days):
               where sumber = 'gbfs_station_status' and loaded_at < now() - make_interval(days => %s)
                 and exists (select 1 from elt.gbfs_status_clean))
             delete from raw_elt.gbfs_station_status where batch_id in (select batch_id from lama)""", (keep_days,))
-        return cur.rowcount
+        n = cur.rowcount
+        # silver status lama juga dibuang: fact sudah menyimpan agregat slot (hanya 6 jam terakhir dihitung ulang)
+        cur.execute("delete from elt.gbfs_status_clean where snapshot_terakhir < now() - make_interval(days => %s)",
+                    (keep_days,))
+        return n

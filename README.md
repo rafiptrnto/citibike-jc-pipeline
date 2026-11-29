@@ -51,6 +51,22 @@ Cron GitHub `*/10` tidak berjalan di repo ini, jadi jeda 10 menit diatur di dala
 
 Semua job aman dijalankan ulang (upsert + snapshot yang sudah diproses dilewati). Setiap job tercatat di tabel `etl_log_run`; uji kualitas di `etl_quality_check`. Jika job gagal, GitHub mengirim email.
 
+## Pipeline ELT (Minggu 11)
+
+Pipeline **ELT** memakai sumber yang sama dengan ETL, tetapi dimuat mentah dulu lalu ditransformasi dengan SQL di database. Datanya ada di **project Supabase terpisah** (`citibike-elt`, secret GitHub `DATABASE_URL_ELT`) karena paket gratis dibatasi 500 MB per project. Rentang data ELT sama dengan ETL (1 Juli 2026 s.d. sekarang), dan kedua pipeline berjalan sendiri-sendiri.
+
+| Bagian | Isi |
+|---|---|
+| `elt/extract.py` | Mengambil data apa adanya (trip, GBFS JC/HB, cuaca), semua nilai tetap teks |
+| `elt/load.py` | `COPY` ke schema `raw_elt` (append-only) + log `load_batch`; retensi raw/silver status GBFS 7 hari |
+| `elt/transform.py` | Transformasi SQL di PostgreSQL: silver (`trips_clean`, `gbfs_status_clean`), gold (`dim_station`, `weather_hourly`, `fact_station_30min`) |
+| `elt/run_elt.py` | Integrasi E → L → T: `batch YYYYMM`, `stream`, `harian`, `backfill-stream FILE...` |
+| `elt/loop.py` | Loop tiap 10 menit di runner GitHub Actions (`elt-loop.yml`); `elt-run.yml` untuk batch bulanan manual |
+| `sql/002_elt_schema.sql` | Skema ELT (`raw_elt`, `elt`) |
+| `notebooks/backfill_streaming_elt_colab.ipynb` | Memuat snapshot streaming lama dari Drive ke ELT (sekali jalan) |
+
+Hasil verifikasi pada 29 Nov 2026: `elt.fact_station_30min` dan `public.fact_station_30min` (ETL) sama untuk Juli sampai Oktober, dan selisih November hanya satu slot waktu (108 baris) akibat celah pada sumber snapshot.
+
 ## Menjalankan
 
 ```bash

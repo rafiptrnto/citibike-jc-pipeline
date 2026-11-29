@@ -213,18 +213,43 @@ def elt_backfill_stream(conn, paths, say=_say):
             say(f"DILEWATI {p}: kolom {k}")
         df = pd.concat(potong, ignore_index=True).drop_duplicates(["snapshot_time", "station_id"])
         say(f"Data berhasil diekstraksi: {len(df):,} status stasiun JC/HB (tanpa cleaning)")
-        b = load.buat_batch(conn, "gbfs_station_status", f"backfill {len(paths)} file", None, len(df))
-        kol = [c for c in df.columns if c != "snapshot_time"]
-        rows = ((b, i + 1, r[0], json.dumps({k: v for k, v in zip(kol, r[1:]) if isinstance(v, str)}))
-                for i, r in enumerate(df[["snapshot_time"] + kol].itertuples(index=False, name=None)))
-        load._copy(conn, "gbfs_station_status", ["batch_id", "row_no", "snapshot_time", "payload"], rows)
-        n = load._selesai(conn, b, "gbfs_station_status")
-        if n != len(df):
-            raise RuntimeError("Jumlah raw backfill tidak cocok dengan hasil ekstraksi")
-        conn.commit()
-        say(f"Raw data berhasil dimuat ke storage: {n:,}")
-        h = transform.transform_gbfs(conn, say)
-        conn.commit()
+        pakai = ["station_id", "num_bikes_available", "num_ebikes_available", "num_docks_available",
+                 "num_bikes_disabled", "num_docks_disabled", "is_installed", "is_renting", "is_returning",
+                 "last_reported"]
+        pakai = [c for c in pakai if c in df.columns]
+        df["_t"] = pd.to_numeric(df["snapshot_time"], errors="coerce")
+        df = df.dropna(subset=["_t"]).sort_values("_t")
+        batas_hapus = datetime.now(timezone.utc).timestamp() - 7 * 86400
+        n_raw = n_fact = 0
+        for _, ptg in df.groupby((df["_t"] // (7 * 86400)).astype(int)):   # potongan 7 hari: hemat storage
+            t0, t1 = int(ptg["_t"].min()), int(ptg["_t"].max())
+            b = load.buat_batch(conn, "gbfs_station_status", f"backfill {len(paths)} file", None, len(ptg))
+            rows = ((b, i + 1, r[0], json.dumps({k: v for k, v in zip(pakai, r[1:]) if isinstance(v, str)}))
+                    for i, r in enumerate(ptg[["snapshot_time"] + pakai].itertuples(index=False, name=None)))
+            load._copy(conn, "gbfs_station_status", ["batch_id", "row_no", "snapshot_time", "payload"], rows)
+            n = load._selesai(conn, b, "gbfs_station_status")
+            if n != len(ptg):
+                raise RuntimeError("Jumlah raw backfill tidak cocok dengan hasil ekstraksi")
+            conn.commit()
+            h = transform.transform_gbfs_potongan(conn, t0)
+            conn.commit()
+            n_raw += n; n_fact += h["fact_status"]
+            say(f"Potongan {datetime.fromtimestamp(t0, timezone.utc):%Y-%m-%d} s.d. "
+                f"{datetime.fromtimestamp(t1, timezone.utc):%Y-%m-%d}: raw {n:,}, silver baru "
+                f"{h['status_clean_baru']:,}, fact {h['fact_status']:,}")
+            if t1 < batas_hapus:     # retensi: raw dan silver lama dibuang setelah masuk fact (sisakan 2 jam untuk lag slot)
+                with conn.cursor() as cur:
+                    cur.execute("delete from raw_elt.gbfs_station_status where batch_id = %s", (b,))
+                    cur.execute("delete from elt.gbfs_status_clean where snapshot_terakhir < to_timestamp(%s)",
+                                (t1 - 7200,))
+                conn.commit()
+                conn.autocommit = True
+                with conn.cursor() as cur:
+                    cur.execute("vacuum raw_elt.gbfs_station_status")
+                    cur.execute("vacuum elt.gbfs_status_clean")
+                conn.autocommit = False
+        h = {"fact_status": n_fact}
+        n = n_raw
         _catat(conn, "elt_backfill_stream", mulai, "sukses", len(df), n, h["fact_status"], f"{len(paths)} file")
         conn.commit()
         return h

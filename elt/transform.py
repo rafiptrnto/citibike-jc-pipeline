@@ -208,6 +208,20 @@ SQL_FACT_STATUS_TERBARU = (SQL_FACT_STATUS_TPL
     .replace("{BATAS_AKHIR}", "where f.waktu >= (now() at time zone 'America/New_York') - make_interval(hours => %(jam)s)"))
 
 
+# Backfill: slot dihitung dari seluruh silver yang ada, tetapi hanya slot >= awal potongan yang ditulis.
+SQL_FACT_STATUS_POTONGAN = (SQL_FACT_STATUS_TPL.replace("{BATAS_AGG}", "").replace("{BATAS_F}", "")
+    .replace("{BATAS_AKHIR}", "where f.waktu >= date_bin('30 minutes', to_timestamp(%(t0)s) "
+                              "at time zone 'America/New_York', timestamp '2000-01-01')"))
+
+
+def transform_gbfs_potongan(conn, t0_epoch):
+    """Transform satu potongan backfill: silver (R1-R4) lalu fact (R6) untuk slot sejak t0_epoch."""
+    with conn.cursor() as cur:
+        cur.execute(SQL_GBFS_CLEAN); baru = cur.rowcount
+        cur.execute(SQL_FACT_STATUS_POTONGAN, {"t0": int(t0_epoch)}); fact = cur.rowcount
+    return {"status_clean_baru": baru, "fact_status": fact}
+
+
 # ================================================================ runner
 def _log(cur, bulan, langkah, masuk, keluar, ket=None):
     cur.execute("""insert into elt.transform_log (bulan, langkah, baris_masuk, baris_keluar, baris_ditolak, keterangan)

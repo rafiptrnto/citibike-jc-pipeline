@@ -27,4 +27,4 @@ jobs:
       - name: Extract -> Load raw -> Transform (SQL di Supabase)
         run: python -m elt.run_elt batch "${{ github.event.inputs.bulan || '202610' }}"
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL_ELT }}

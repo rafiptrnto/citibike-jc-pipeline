@@ -33,7 +33,7 @@ jobs:
         id: loop
         run: python -m elt.loop --menit 340
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL_ELT }}
       - name: Picu run berikutnya
         # tidak dipicu jika uji unit gagal (loop dilewati): rantai berhenti dan GitHub mengirim email
         if: always() && steps.loop.outcome != 'skipped' && github.ref == 'refs/heads/main'

@@ -177,6 +177,45 @@ def elt_trip_bulan_baru(conn, say=_say):
             say(f"Bulan {bulan} gagal (tercatat di elt.run_log): {type(e).__name__}")
 
 
+def elt_backfill_stream(conn, paths, say=_say):
+    """Muat ulang snapshot GBFS lama (CSV polling Drive) ke raw -> silver -> fact, satu kali.
+    Isi CSV dimuat apa adanya sebagai objek JSON per stasiun (hanya stasiun JC/HB live)."""
+    import json
+    mulai = datetime.now(timezone.utc)
+    try:
+        with conn.cursor() as cur:
+            cur.execute(transform.SQL_DIM_LIVE)
+            cur.execute("select live_station_id from elt.dim_station where in_live_feed")
+            live = {r[0] for r in cur.fetchall()}
+        say(f"Extract: {len(paths)} file CSV, {len(live)} stasiun JC/HB dipertahankan")
+        potong = []
+        for p in paths:
+            for ch in pd.read_csv(p, dtype=str, chunksize=500_000):
+                potong.append(ch[ch["station_id"].isin(live)])
+        df = pd.concat(potong, ignore_index=True).drop_duplicates(["snapshot_time", "station_id"])
+        say(f"Data berhasil diekstraksi: {len(df):,} status stasiun JC/HB (tanpa cleaning)")
+        b = load.buat_batch(conn, "gbfs_station_status", f"backfill {len(paths)} file", None, len(df))
+        kol = [c for c in df.columns if c != "snapshot_time"]
+        rows = ((b, i + 1, r[0], json.dumps(dict(zip(kol, r[1:])))) for i, r in
+                enumerate(df[["snapshot_time"] + kol].itertuples(index=False, name=None)))
+        load._copy(conn, "gbfs_station_status", ["batch_id", "row_no", "snapshot_time", "payload"], rows)
+        n = load._selesai(conn, b, "gbfs_station_status")
+        if n != len(df):
+            raise RuntimeError("Jumlah raw backfill tidak cocok dengan hasil ekstraksi")
+        conn.commit()
+        say(f"Raw data berhasil dimuat ke storage: {n:,}")
+        h = transform.transform_gbfs(conn, say)
+        conn.commit()
+        _catat(conn, "elt_backfill_stream", mulai, "sukses", len(df), n, h["fact_status"], f"{len(paths)} file")
+        conn.commit()
+        return h
+    except Exception as e:
+        conn.rollback()
+        _catat(conn, "elt_backfill_stream", mulai, "gagal", pesan=f"{type(e).__name__}: {e}"[:4000])
+        conn.commit()
+        raise
+
+
 if __name__ == "__main__":
     perintah = sys.argv[1] if len(sys.argv) > 1 else "batch"
     conn = load.connect()
@@ -185,6 +224,8 @@ if __name__ == "__main__":
             elt_batch(conn, sys.argv[2] if len(sys.argv) > 2 else "202610")
         elif perintah == "stream":
             elt_stream(conn, int(sys.argv[2]) if len(sys.argv) > 2 else KEEP_DAYS_STREAM)
+        elif perintah == "backfill-stream":
+            elt_backfill_stream(conn, sys.argv[2:])
         elif perintah == "harian":
             elt_cuaca(conn)
             elt_trip_bulan_baru(conn)

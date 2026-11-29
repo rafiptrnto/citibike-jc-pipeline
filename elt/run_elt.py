@@ -190,12 +190,21 @@ def elt_backfill_stream(conn, paths, say=_say):
         say(f"Extract: {len(paths)} file CSV, {len(live)} stasiun JC/HB dipertahankan")
         potong = []
         dilewati = []
+        std = ["snapshot_time", "station_id", "num_bikes_available", "num_ebikes_available", "num_docks_available",
+               "num_bikes_disabled", "num_docks_disabled", "is_installed", "is_renting", "is_returning",
+               "last_reported"]
         for p in paths:
             try:
-                for ch in pd.read_csv(p, dtype=str, chunksize=500_000):
+                bagian = pd.read_csv(p, dtype=str, chunksize=500_000)
+                for ch in bagian:
                     ch.columns = [c.strip().replace("\\_", "_") for c in ch.columns]
                     if not {"station_id", "snapshot_time"} <= set(ch.columns):
-                        dilewati.append((p, list(ch.columns)[:6]))
+                        if len(ch.columns) == len(std) and ch.columns[0].isdigit():   # file tanpa header
+                            say(f"Header hilang, dipulihkan: {p}")
+                            ch = pd.read_csv(p, dtype=str, header=None, names=std)
+                            potong.append(ch[ch["station_id"].isin(live)])
+                        else:
+                            dilewati.append((p, list(ch.columns)[:6]))
                         break
                     potong.append(ch[ch["station_id"].isin(live)])
             except pd.errors.EmptyDataError:
@@ -206,8 +215,8 @@ def elt_backfill_stream(conn, paths, say=_say):
         say(f"Data berhasil diekstraksi: {len(df):,} status stasiun JC/HB (tanpa cleaning)")
         b = load.buat_batch(conn, "gbfs_station_status", f"backfill {len(paths)} file", None, len(df))
         kol = [c for c in df.columns if c != "snapshot_time"]
-        rows = ((b, i + 1, r[0], json.dumps(dict(zip(kol, r[1:])))) for i, r in
-                enumerate(df[["snapshot_time"] + kol].itertuples(index=False, name=None)))
+        rows = ((b, i + 1, r[0], json.dumps({k: v for k, v in zip(kol, r[1:]) if isinstance(v, str)}))
+                for i, r in enumerate(df[["snapshot_time"] + kol].itertuples(index=False, name=None)))
         load._copy(conn, "gbfs_station_status", ["batch_id", "row_no", "snapshot_time", "payload"], rows)
         n = load._selesai(conn, b, "gbfs_station_status")
         if n != len(df):

@@ -189,9 +189,19 @@ def elt_backfill_stream(conn, paths, say=_say):
             live = {r[0] for r in cur.fetchall()}
         say(f"Extract: {len(paths)} file CSV, {len(live)} stasiun JC/HB dipertahankan")
         potong = []
+        dilewati = []
         for p in paths:
-            for ch in pd.read_csv(p, dtype=str, chunksize=500_000):
-                potong.append(ch[ch["station_id"].isin(live)])
+            try:
+                for ch in pd.read_csv(p, dtype=str, chunksize=500_000):
+                    ch.columns = [c.strip().replace("\\_", "_") for c in ch.columns]
+                    if not {"station_id", "snapshot_time"} <= set(ch.columns):
+                        dilewati.append((p, list(ch.columns)[:6]))
+                        break
+                    potong.append(ch[ch["station_id"].isin(live)])
+            except pd.errors.EmptyDataError:
+                dilewati.append((p, "kosong"))
+        for p, k in dilewati:
+            say(f"DILEWATI {p}: kolom {k}")
         df = pd.concat(potong, ignore_index=True).drop_duplicates(["snapshot_time", "station_id"])
         say(f"Data berhasil diekstraksi: {len(df):,} status stasiun JC/HB (tanpa cleaning)")
         b = load.buat_batch(conn, "gbfs_station_status", f"backfill {len(paths)} file", None, len(df))

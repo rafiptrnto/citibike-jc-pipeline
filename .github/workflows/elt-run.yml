@@ -1,4 +1,4 @@
-name: ELT batch (manual / saat kode ELT berubah)
+name: ELT batch (manual)
 
 on:
   workflow_dispatch:
@@ -6,8 +6,6 @@ on:
       bulan:
         description: "Bulan trip data (YYYYMM)"
         default: "202610"
-  push:
-    paths: ["elt/**", ".github/workflows/elt-run.yml"]
 
 concurrency:
   group: elt-run

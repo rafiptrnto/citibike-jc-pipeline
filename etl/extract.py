@@ -4,15 +4,57 @@
 - Trip data S3 (batch bulanan): file ZIP berisi CSV perjalanan.
 - Open-Meteo (batch harian): cuaca per jam.
 """
+import gzip
 import io
+import json
+import os
 import time
 import zipfile
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 
 import pandas as pd
 import requests
 
 from . import config
+
+# ---------------------------------------------------------------- data lake (direktori data mentah)
+# Setiap hasil extract disimpan apa adanya di sini sebelum diolah, dan dicatat di log extract.
+RAW_DIR = Path(os.environ.get("RAW_DIR", "data/raw/etl"))
+LOG_EXTRACT = []          # dikosongkan setelah ditulis ke database (run_etl.catat_extract)
+
+
+def _catat_extract(sumber, file_raw, baris, kolom, ukuran, mulai):
+    """Catat satu pengambilan data: nama sumber, baris, kolom, ukuran, waktu eksekusi."""
+    selesai = datetime.now(timezone.utc)
+    entri = {"sumber": sumber, "file_raw": str(file_raw) if file_raw else None, "baris": int(baris),
+             "kolom": int(kolom), "ukuran_bytes": int(ukuran), "mulai": mulai, "selesai": selesai,
+             "durasi_detik": round((selesai - mulai).total_seconds(), 2)}
+    LOG_EXTRACT.append(entri)
+    RAW_DIR.mkdir(parents=True, exist_ok=True)
+    jalur = RAW_DIR / "extract_log.csv"
+    baru = not jalur.exists()
+    with open(jalur, "a", encoding="utf-8") as f:
+        if baru:
+            f.write("sumber,file_raw,baris,kolom,ukuran_bytes,mulai,selesai,durasi_detik\n")
+        f.write(",".join(str(entri[k]) for k in ("sumber", "file_raw", "baris", "kolom", "ukuran_bytes",
+                                                   "mulai", "selesai", "durasi_detik")) + "\n")
+    return entri
+
+
+def ambil_log_extract():
+    """Ambil dan kosongkan log extract yang menunggu ditulis ke database."""
+    hasil = list(LOG_EXTRACT)
+    LOG_EXTRACT.clear()
+    return hasil
+
+
+def _simpan_json_gz(subdir, nama, objek):
+    jalur = RAW_DIR / subdir / nama
+    jalur.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(jalur, "wt", encoding="utf-8") as f:
+        json.dump(objek, f)
+    return jalur
 
 
 def get_json(url, params=None, timeout=90, percobaan=4):
@@ -33,13 +75,29 @@ def get_json(url, params=None, timeout=90, percobaan=4):
 
 
 # ---------------------------------------------------------------- GBFS (streaming)
-def extract_gbfs():
-    """Satu snapshot seluruh sistem. Mengembalikan (info, status, waktu_snapshot_utc)."""
+def _gbfs_json():
     discovery = get_json(config.GBFS_DISCOVERY)
     feeds = {f["name"]: f["url"] for f in discovery["data"]["en"]["feeds"]}
+    return get_json(feeds["station_information"]), get_json(feeds["station_status"])
 
-    info_js = get_json(feeds["station_information"])
-    status_js = get_json(feeds["station_status"])
+
+def extract_gbfs(simpan_raw=False):
+    """Satu snapshot seluruh sistem. Mengembalikan (info, status, waktu_snapshot_utc).
+    simpan_raw=True menyimpan respons JSON asli ke direktori data lake dan mencatat log extract."""
+    mulai = datetime.now(timezone.utc)
+    info_js, status_js = _gbfs_json()
+
+    if simpan_raw:
+        epoch = int(status_js["last_updated"])
+        jam = datetime.fromtimestamp(epoch, timezone.utc).strftime("%Y%m%d_%H")
+        ada_jam_ini = any((RAW_DIR / "gbfs").glob(f"station_status_{jam}*.json.gz"))
+        # penyimpanan dibatasi satu snapshot per jam (snapshot 10 menit terlalu besar untuk artifact gratis)
+        if not ada_jam_ini:
+            f1 = _simpan_json_gz("gbfs", f"station_information_{jam}.json.gz", info_js)
+            f2 = _simpan_json_gz("gbfs", f"station_status_{jam}_{epoch}.json.gz", status_js)
+            for sumber, js, f in (("GBFS station_information", info_js, f1), ("GBFS station_status", status_js, f2)):
+                df0 = pd.DataFrame(js["data"]["stations"])
+                _catat_extract(sumber, f, len(df0), df0.shape[1], f.stat().st_size, mulai)
 
     info = pd.DataFrame(info_js["data"]["stations"])
     status = pd.DataFrame(status_js["data"]["stations"])
@@ -107,3 +165,44 @@ def extract_weather(start, end, today=None):
             "past_days": past_days, "forecast_days": 2,
             "hourly": config.WEATHER_VARS, "timezone": config.TZ}), "forecast"))
     return pd.concat(parts, ignore_index=True)
+
+
+# ================================================================ fungsi extract bertanda sumber (Bagian I tugas besar)
+def extract_etl_source1(bulan):
+    """Sumber 1: trip data bulanan Citi Bike (file ZIP berisi CSV, S3).
+    File ZIP asli disimpan ke direktori data lake sebelum dibaca. Tanpa cleaning. None jika belum terbit."""
+    mulai = datetime.now(timezone.utc)
+    csv_name = nama_file_trip(bulan)
+    for zip_name in (f"{csv_name}.zip", f"JC-{bulan}-citibike-tripdata.zip"):
+        r = requests.get(f"{config.S3_BASE}/{zip_name}", headers=config.HTTP_HEADERS, timeout=300)
+        if r.status_code == 200:
+            break
+    else:
+        return None
+    jalur = RAW_DIR / "trips" / zip_name
+    jalur.parent.mkdir(parents=True, exist_ok=True)
+    jalur.write_bytes(r.content)
+    with zipfile.ZipFile(io.BytesIO(r.content)) as z:
+        members = [m for m in z.namelist() if m.endswith(".csv") and not m.startswith("__MACOSX")]
+        frames = [pd.read_csv(z.open(m), dtype={"start_station_id": "string", "end_station_id": "string"})
+                  for m in members]
+    df = pd.concat(frames, ignore_index=True)
+    _catat_extract(f"Trip data S3 {bulan}", jalur, len(df), df.shape[1], len(r.content), mulai)
+    return df
+
+
+def extract_etl_source2(simpan_raw=True):
+    """Sumber 2: GBFS Citi Bike (API JSON, kondisi stasiun saat ini).
+    Mengembalikan (info, status, waktu_snapshot_utc). Respons JSON asli disimpan ke data lake."""
+    return extract_gbfs(simpan_raw=simpan_raw)
+
+
+def extract_etl_source3(start, end, today=None):
+    """Sumber 3 (pelengkap): cuaca per jam Open-Meteo (API JSON). Hasil mentah disimpan sebagai CSV."""
+    mulai = datetime.now(timezone.utc)
+    df = extract_weather(start, end, today=today)
+    jalur = RAW_DIR / "weather" / f"cuaca_{start}_{end}.csv"
+    jalur.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(jalur, index=False)
+    _catat_extract(f"Open-Meteo cuaca {start}..{end}", jalur, len(df), df.shape[1], jalur.stat().st_size, mulai)
+    return df

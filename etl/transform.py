@@ -51,6 +51,93 @@ def tambah_kalender(df):
     return df
 
 
+
+# ================================================================ Bagian I tugas besar: missing value, outlier, normalisasi, encoding, fitur
+def batas_iqr(nilai, k=None):
+    """Outlier IQR: mengembalikan (q1, q3, batas_bawah, batas_atas) dengan batas = Q1 - k*IQR dan Q3 + k*IQR."""
+    k = config.IQR_K if k is None else k
+    x = pd.to_numeric(pd.Series(nilai), errors="coerce").dropna()
+    if len(x) == 0:
+        return (np.nan, np.nan, np.nan, np.nan)
+    q1, q3 = x.quantile(0.25), x.quantile(0.75)
+    iqr = q3 - q1
+    return (float(q1), float(q3), float(q1 - k * iqr), float(q3 + k * iqr))
+
+
+def minmax(seri, kolom):
+    """Normalisasi min-max ke [0, 1] memakai batas tetap config.NORM_RANGE; nilai di luar batas dipotong."""
+    lo, hi = config.NORM_RANGE[kolom]
+    return ((pd.to_numeric(seri, errors="coerce") - lo) / (hi - lo)).clip(0, 1)
+
+
+def kategori_waktu(jam):
+    """Encoding kelompok waktu: (nama, kode ordinal). 0-5 dini_hari, 6-11 pagi, 12-15 siang, 16-19 sore, 20-23 malam."""
+    jam = pd.Series(jam).astype(int)
+    nama = pd.Series("malam", index=jam.index, dtype="object")
+    kode = pd.Series(4, index=jam.index, dtype="int64")
+    for batas, n, kd in reversed(config.KATEGORI_WAKTU):
+        nama = nama.where(jam >= batas, n)
+        kode = kode.where(jam >= batas, kd)
+    return nama.values, kode.values
+
+
+def tambah_fitur(df, kapasitas=None):
+    """Fitur turunan, normalisasi, dan encoding pada tabel stasiun x slot (butuh kolom jam dan hari).
+
+    Fitur baru: kategori_waktu, kategori_waktu_kode, jam_sibuk, suhu_norm, angin_norm, hujan_norm,
+    trips_total, trips_keluar_norm, rasio_isi. Kolom sumber yang tidak ada dilewati."""
+    d = df.copy()
+    nama, kode = kategori_waktu(d["jam"])
+    d["kategori_waktu"] = nama
+    d["kategori_waktu_kode"] = kode
+    sibuk = pd.Series(False, index=d.index)
+    for a, b in config.JAM_SIBUK:
+        sibuk |= (d["jam"] >= a) & (d["jam"] < b)
+    d["jam_sibuk"] = sibuk & (d["hari"] < 5)
+    for sumber, tujuan in (("suhu_c", "suhu_norm"), ("angin_kmh", "angin_norm"), ("hujan_mm", "hujan_norm"),
+                           ("trips_keluar", "trips_keluar_norm")):
+        if sumber in d.columns:
+            d[tujuan] = minmax(d[sumber], sumber)
+    if "trips_keluar" in d.columns and "trips_masuk" in d.columns:
+        d["trips_total"] = d["trips_keluar"] + d["trips_masuk"]
+    if kapasitas is not None and "sepeda_tersedia" in d.columns:
+        cap = d["station_id"].map(kapasitas).astype(float)
+        d["rasio_isi"] = (d["sepeda_tersedia"] / cap).where(cap > 0).clip(0, 1)
+    return d
+
+
+def tangani_missing_trips(t):
+    """Strategi missing value menurut tipe kolom (trip data). Mengembalikan (trip, ringkasan jumlah terisi).
+
+    - waktu (started_at, ended_at)  : baris dibuang (tidak bisa ditebak) -> dilakukan di bersihkan_trips
+    - kategorikal (rideable_type, member_casual) : diisi 'tidak_diketahui'
+    - nama stasiun                  : diisi dari ID yang sama (nama paling sering pada file itu)
+    - koordinat (lat, lng)          : diisi median koordinat stasiun yang sama
+    - ID stasiun akhir kosong       : dibiarkan kosong (sepeda tanpa dok); trip tetap dihitung sebagai trip keluar
+    """
+    t = t.copy()
+    isi = {}
+    for c in ("rideable_type", "member_casual"):
+        if c in t.columns:
+            n = int(t[c].isna().sum())
+            t[c] = t[c].astype("string").str.strip().str.lower().fillna("tidak_diketahui")
+            isi[c] = n
+    for sisi in ("start", "end"):
+        sid, nama = f"{sisi}_station_id", f"{sisi}_station_name"
+        if sid in t.columns and nama in t.columns:
+            peta = (t.dropna(subset=[sid, nama]).groupby(sid)[nama]
+                      .agg(lambda x: x.mode().iloc[0] if len(x.mode()) else np.nan))
+            kosong = t[nama].isna() & t[sid].notna()
+            isi[nama] = int(kosong.sum())
+            t.loc[kosong, nama] = t.loc[kosong, sid].map(peta)
+        for koor in (f"{sisi}_lat", f"{sisi}_lng"):
+            if koor in t.columns and sid in t.columns:
+                med = t.groupby(sid)[koor].transform("median")
+                kosong = t[koor].isna() & med.notna()
+                isi[koor] = int(kosong.sum())
+                t.loc[kosong, koor] = med[kosong]
+    return t, isi
+
 # ================================================================ cuaca
 def transform_weather(raw):
     """Rapikan cuaca: satu baris per jam, arsip diutamakan di atas forecast."""
@@ -61,6 +148,10 @@ def transform_weather(raw):
           .rename(columns={"temperature_2m": "suhu_c", "precipitation": "hujan_mm",
                            "wind_speed_10m": "angin_kmh"}))
     w = w.dropna(subset=["suhu_c", "hujan_mm", "angin_kmh"], how="all")
+    # missing value numerik: interpolasi linear menurut waktu (maksimal 3 jam berurutan)
+    w = w.sort_values("hour_ts")
+    for c in ("suhu_c", "hujan_mm", "angin_kmh"):
+        w[c] = pd.to_numeric(w[c], errors="coerce").interpolate(method="linear", limit=3, limit_area="inside")
     return w[["hour_ts", "suhu_c", "hujan_mm", "angin_kmh", "sumber_api"]].reset_index(drop=True)
 
 
@@ -94,6 +185,7 @@ def transform_station_info(info):
         "lng": d["lon"].astype(float).values,
         "in_live_feed": True,
         "metode_pemetaan": "short_name",
+        "wilayah_kode": [config.WILAYAH_KODE[w] for w in d["wilayah"]],
     })
 
 
@@ -225,10 +317,19 @@ def bersihkan_trips(raw, bulan):
     n_luar = int((~di_bulan).sum())
     t = t[di_bulan]
 
+    t, terisi = tangani_missing_trips(t)                                          # missing value per tipe
+    # outlier durasi: pagar atas IQR (Q3 + 1,5 x IQR); nilai di atasnya dipotong (winsorizing) dan ditandai
+    t["durasi_menit"] = (t["ended_at"] - t["started_at"]).dt.total_seconds() / 60
+    q1, q3, _, pagar = batas_iqr(t["durasi_menit"])
+    t["outlier_durasi"] = t["durasi_menit"] > pagar
+    t["durasi_menit_wins"] = t["durasi_menit"].clip(upper=pagar)
+
     for c in ("start_station_id", "end_station_id"):
         t[c] = t[c].astype("string").str.strip().str.upper()
     ringkasan = {"baris_mentah": n0, "waktu_tidak_valid": n_waktu, "duplikat_ride_id": n_dup,
-                 "durasi_tidak_wajar": n_durasi, "di_luar_bulan": n_luar, "baris_bersih": len(t)}
+                 "durasi_tidak_wajar": n_durasi, "di_luar_bulan": n_luar, "baris_bersih": len(t),
+                 "missing_terisi": terisi, "iqr_q1_menit": round(q1, 2), "iqr_q3_menit": round(q3, 2),
+                 "iqr_pagar_atas_menit": round(pagar, 2), "outlier_iqr": int(t["outlier_durasi"].sum())}
     return t.reset_index(drop=True), ringkasan
 
 
@@ -270,13 +371,15 @@ def petakan_stasiun_trip(trips, dim):
                       .reset_index())
         dim_baru["station_name"] = dim_baru["station_name"].fillna(dim_baru["station_id"])
         dim_baru["wilayah"] = wilayah_dari_id(dim_baru["station_id"])
+        dim_baru["wilayah_kode"] = [config.WILAYAH_KODE.get(w) for w in dim_baru["wilayah"]]
         dim_baru["live_station_id"] = None
         dim_baru["capacity"] = None
         dim_baru["in_live_feed"] = False
         dim_baru["metode_pemetaan"] = "historical_saja"
     else:
         dim_baru = pd.DataFrame(columns=["station_id", "live_station_id", "station_name", "wilayah",
-                                         "capacity", "lat", "lng", "in_live_feed", "metode_pemetaan"])
+                                         "capacity", "lat", "lng", "in_live_feed", "metode_pemetaan",
+                                         "wilayah_kode"])
     return t, dim_baru
 
 
@@ -300,4 +403,21 @@ def agregasi_trips(trips, bulan):
     out = pd.DataFrame({"trips_keluar": keluar.reindex(grid, fill_value=0),
                         "trips_masuk": masuk.reindex(grid, fill_value=0)}).reset_index()
     out["net_flow_trip"] = out["trips_masuk"] - out["trips_keluar"]
+
+    # fitur dari trip keluar: durasi (setelah winsorizing IQR), member, sepeda listrik, jumlah outlier
+    k = trips.dropna(subset=["start_sid"]).copy()
+    k["waktu"] = ke_slot(k["started_at"])
+    k["is_member"] = (k["member_casual"] == "member").astype(int) if "member_casual" in k.columns else 0
+    k["is_ebike"] = k["rideable_type"].astype(str).str.contains("electric", case=False).astype(int) \
+        if "rideable_type" in k.columns else 0
+    k["is_outlier"] = k["outlier_durasi"].astype(int) if "outlier_durasi" in k.columns else 0
+    g = k.groupby(["start_sid", "waktu"]).agg(
+        durasi_rata2_menit=("durasi_menit_wins", "mean") if "durasi_menit_wins" in k.columns else ("is_member", "size"),
+        trips_member=("is_member", "sum"), trips_ebike=("is_ebike", "sum"), trips_outlier=("is_outlier", "sum"))
+    g.index.names = KUNCI
+    out = out.merge(g.reset_index(), on=KUNCI, how="left")
+    for c in ("trips_member", "trips_ebike", "trips_outlier"):
+        out[c] = out[c].fillna(0).astype(int)
+    if "durasi_menit_wins" not in k.columns:
+        out["durasi_rata2_menit"] = np.nan
     return out

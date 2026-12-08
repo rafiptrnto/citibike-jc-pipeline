@@ -1,0 +1,40 @@
+name: ETL proses ulang data lama (Bagian I tugas besar)
+
+# Sekali jalan, manual: memproses ulang trip Juli-Oktober dengan aturan transformasi baru
+# (missing value, outlier IQR, fitur) lalu mengisi fitur/normalisasi/encoding pada baris lama.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: etl-bagian1
+  cancel-in-progress: false
+
+jobs:
+  ulang:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Uji unit
+        run: python -m pytest -q
+      - name: Proses ulang trip Juli-Oktober
+        run: python -m etl.run_etl trips-ulang 202607 202608 202609 202610
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - name: Perkaya baris lama (fitur, normalisasi, encoding)
+        run: python -m etl.run_etl perkaya
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - name: Simpan data mentah (data lake) sebagai artifact
+        if: always() && hashFiles('data/raw/etl/**') != ''
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-lake-etl-bagian1-${{ github.run_id }}
+          path: data/raw/etl
+          retention-days: 14

@@ -28,7 +28,14 @@ KOLOM_STATUS = ["sepeda_awal", "sepeda_tersedia", "ebike_tersedia", "dok_tersedi
                 "n_snapshot", "snapshot_terakhir"]
 KOLOM_TRIP = ["trips_keluar", "trips_masuk", "net_flow_trip"]
 KOLOM_DIM = ["station_id", "live_station_id", "station_name", "wilayah", "capacity", "lat", "lng",
-             "in_live_feed", "metode_pemetaan"]
+             "in_live_feed", "metode_pemetaan", "wilayah_kode"]
+KOLOM_FITUR_STATUS = ["kategori_waktu", "kategori_waktu_kode", "jam_sibuk", "suhu_norm", "angin_norm",
+                      "hujan_norm", "rasio_isi"]
+KOLOM_FITUR_TRIP = ["kategori_waktu", "kategori_waktu_kode", "jam_sibuk", "suhu_norm", "angin_norm",
+                    "hujan_norm", "trips_total", "trips_keluar_norm", "durasi_rata2_menit", "trips_member",
+                    "trips_ebike", "trips_outlier"]
+KOLOM_FITUR_TURUNAN = ["kategori_waktu", "kategori_waktu_kode", "jam_sibuk", "suhu_norm", "angin_norm",
+                       "hujan_norm", "trips_total", "trips_keluar_norm", "rasio_isi"]
 
 
 def connect():
@@ -96,12 +103,17 @@ def baca_dim(conn):
 # ---------------------------------------------------------------- fakta
 def load_fact_status(conn, df):
     return upsert(conn, "fact_station_30min", df, ["station_id", "waktu"],
-                  KOLOM_KALENDER + KOLOM_CUACA + KOLOM_STATUS)
+                  KOLOM_KALENDER + KOLOM_CUACA + KOLOM_STATUS + KOLOM_FITUR_STATUS)
 
 
 def load_fact_trips(conn, df):
     return upsert(conn, "fact_station_30min", df, ["station_id", "waktu"],
-                  KOLOM_KALENDER + KOLOM_CUACA + KOLOM_TRIP)
+                  KOLOM_KALENDER + KOLOM_CUACA + KOLOM_TRIP + KOLOM_FITUR_TRIP)
+
+
+def load_fitur_turunan(conn, df):
+    """Perbarui kolom fitur/normalisasi/encoding pada baris yang sudah ada (pengayaan data lama)."""
+    return upsert(conn, "fact_station_30min", df, ["station_id", "waktu"], KOLOM_KALENDER + KOLOM_FITUR_TURUNAN)
 
 
 def baca_slot(conn, waktu_list):
@@ -124,12 +136,15 @@ def perbarui_cuaca_fakta(conn, w):
     if len(w) == 0:
         return 0
     sql = """update public.fact_station_30min f
-             set suhu_c = v.suhu_c, hujan_mm = v.hujan_mm, angin_kmh = v.angin_kmh
-             from (values %s) as v(hour_ts, suhu_c, hujan_mm, angin_kmh)
+             set suhu_c = v.suhu_c, hujan_mm = v.hujan_mm, angin_kmh = v.angin_kmh,
+                 suhu_norm = v.suhu_norm, hujan_norm = v.hujan_norm, angin_norm = v.angin_norm
+             from (values %s) as v(hour_ts, suhu_c, hujan_mm, angin_kmh, suhu_norm, hujan_norm, angin_norm)
              where f.waktu >= v.hour_ts::timestamp and f.waktu < v.hour_ts::timestamp + interval '1 hour'"""
     with conn.cursor() as cur:
-        execute_values(cur, sql, _rows(w, ["hour_ts", "suhu_c", "hujan_mm", "angin_kmh"]),
-                       template="(%s::timestamp, %s::real, %s::real, %s::real)", page_size=1000)
+        execute_values(cur, sql, _rows(w, ["hour_ts", "suhu_c", "hujan_mm", "angin_kmh",
+                                           "suhu_norm", "hujan_norm", "angin_norm"]),
+                       template="(%s::timestamp, %s::real, %s::real, %s::real, %s::real, %s::real, %s::real)",
+                       page_size=1000)
         return cur.rowcount
 
 
@@ -162,3 +177,17 @@ def catat_log(conn, job, mulai, status, extract=None, transform=None, load=None,
 
 def sekarang():
     return dt.datetime.now(dt.timezone.utc)
+
+
+def catat_extract(conn, entri):
+    """Tulis log extract (nama sumber, baris, kolom, ukuran, waktu) ke etl_extract_log."""
+    if not entri:
+        return 0
+    with conn.cursor() as cur:
+        for e in entri:
+            cur.execute("""insert into public.etl_extract_log
+                           (sumber, file_raw, baris, kolom, ukuran_bytes, mulai, selesai, durasi_detik, github_run_id)
+                           values (%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                        (e["sumber"], e["file_raw"], e["baris"], e["kolom"], e["ukuran_bytes"], e["mulai"],
+                         e["selesai"], e["durasi_detik"], config.GITHUB_RUN_ID))
+    return len(entri)

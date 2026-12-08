@@ -41,3 +41,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+      - name: Simpan data mentah (data lake) sebagai artifact
+        if: always() && hashFiles('data/raw/etl/**') != ''
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-lake-etl-${{ github.run_id }}
+          path: data/raw/etl
+          retention-days: 14

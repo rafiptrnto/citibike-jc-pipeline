@@ -40,3 +40,17 @@ DURASI_MAX_DETIK = 24 * 3600
 BATAS_SEGAR_MENIT = 40
 
 GITHUB_RUN_ID = os.environ.get("GITHUB_RUN_ID")
+
+# Normalisasi min-max (Bagian I tugas besar): batas tetap, ditetapkan dari rentang data Juli-Desember 2026
+# (suhu -0.4..40.7 C, angin 0..36.1 km/jam, hujan 0..15 mm, trip keluar 0..39 per slot) lalu dibulatkan
+# ke batas yang masuk akal. Nilai di luar batas dipotong ke 0 atau 1, sehingga baris baru tetap konsisten.
+NORM_RANGE = {"suhu_c": (-5.0, 45.0), "angin_kmh": (0.0, 60.0), "hujan_mm": (0.0, 30.0),
+              "trips_keluar": (0.0, 40.0)}
+
+# Outlier durasi trip: pagar atas IQR = Q3 + K * IQR (K = 1,5), nilai di atasnya dipotong (winsorizing)
+IQR_K = 1.5
+
+# Kelompok waktu dalam sehari (jam awal slot, lokal): batas atas eksklusif -> nama, kode encoding ordinal
+KATEGORI_WAKTU = [(6, "dini_hari", 0), (12, "pagi", 1), (16, "siang", 2), (20, "sore", 3), (24, "malam", 4)]
+JAM_SIBUK = [(7, 10), (16, 20)]   # hari kerja
+WILAYAH_KODE = {"Jersey City": 0, "Hoboken": 1}

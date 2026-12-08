@@ -4,6 +4,8 @@
     python -m etl.run_etl daily             # harian: cuaca + trip bulanan + uji kualitas
     python -m etl.run_etl trips|weather|quality
     python -m etl.run_etl backfill-stream FILE.csv   # sekali: snapshot lama dari Drive/Colab
+    python -m etl.run_etl trips-ulang 202607 ...     # proses ulang bulan trip (aturan transformasi baru)
+    python -m etl.run_etl perkaya                    # isi fitur/normalisasi/encoding pada baris lama
 
 Setiap job mencatat waktu, jumlah baris per tahap, dan status ke tabel etl_log_run.
 """
@@ -20,6 +22,7 @@ def _jalankan(conn, job, fungsi):
     mulai = load.sekarang()
     try:
         hasil = fungsi(conn)
+        load.catat_extract(conn, extract.ambil_log_extract())
         status = hasil.pop("status", "sukses")
         load.catat_log(conn, job, mulai, status, hasil.get("extract"), hasil.get("transform"),
                        hasil.get("load"), hasil.get("pesan"))
@@ -35,7 +38,7 @@ def _jalankan(conn, job, fungsi):
 
 def _cuaca_untuk(waktu_min, waktu_maks):
     hari_ini = pd.Timestamp.now(tz=config.TZ).date()
-    raw = extract.extract_weather(pd.Timestamp(waktu_min).date(), pd.Timestamp(waktu_maks).date(), today=hari_ini)
+    raw = extract.extract_weather(pd.Timestamp(waktu_min).date(), pd.Timestamp(waktu_maks).date(), today=hari_ini)  # dipakai tiap 10 menit: tidak dicatat sebagai extract terpisah
     return T.transform_weather(raw)
 
 
@@ -43,7 +46,7 @@ def _pastikan_dim(conn):
     dim = load.baca_dim(conn)
     if dim["in_live_feed"].fillna(False).astype(bool).any():
         return dim
-    info, _, _ = extract.extract_gbfs()
+    info, _, _ = extract.extract_etl_source2(simpan_raw=False)
     load.load_dim_live(conn, T.transform_station_info(info))
     conn.commit()
     return load.baca_dim(conn)
@@ -51,7 +54,7 @@ def _pastikan_dim(conn):
 
 # ================================================================ job: streaming
 def job_stream(conn):
-    info, status, snap_utc = extract.extract_gbfs()                       # E
+    info, status, snap_utc = extract.extract_etl_source2()                # E
     dim_live = T.transform_station_info(info)                             # T
     snaps = T.transform_status_snapshot(status, dim_live)
     agg = T.aggregate_snapshots(snaps)
@@ -69,7 +72,8 @@ def job_stream(conn):
     except Exception as e:  # cuaca gagal tidak boleh menghentikan data streaming; job harian mengisinya nanti
         print(f"[stream] cuaca belum tersedia: {type(e).__name__}")
         cuaca = pd.DataFrame(columns=["hour_ts", "suhu_c", "hujan_mm", "angin_kmh"])
-    baris = T.tambah_kalender(T.gabung_cuaca(baris, cuaca))
+    baris = T.tambah_fitur(T.tambah_kalender(T.gabung_cuaca(baris, cuaca)),
+                           kapasitas=dim_live.set_index("station_id")["capacity"])
     load.load_dim_live(conn, dim_live)                                    # L
     n = load.load_fact_status(conn, baris)
     return {"extract": len(status), "transform": len(baris), "load": n,
@@ -77,15 +81,16 @@ def job_stream(conn):
 
 
 # ================================================================ job: trip data bulanan
-def job_trips(conn):
+def job_trips(conn, ulang=()):
+    """ulang: bulan (YYYYMM) yang diproses ulang walau sudah pernah dimuat (mis. setelah aturan transformasi berubah)."""
     dim = _pastikan_dim(conn)
-    sudah = load.bulan_sudah_dimuat(conn)
+    sudah = load.bulan_sudah_dimuat(conn) - set(ulang)
     bulan_lalu = (pd.Timestamp.now(tz=config.TZ).to_period("M") - 1).strftime("%Y%m")
     target = [b for b in extract.daftar_bulan(config.BULAN_AWAL, bulan_lalu) if b not in sudah]
     tot_e = tot_t = tot_l = 0
     dimuat, belum = [], []
     for bulan in target:
-        raw = extract.extract_trip_month(bulan)                           # E
+        raw = extract.extract_etl_source1(bulan)                          # E
         if raw is None:
             belum.append(bulan)
             continue
@@ -101,7 +106,7 @@ def job_trips(conn):
             load.load_weather(conn, cuaca)
         else:
             cuaca["hour_ts"] = pd.to_datetime(cuaca["hour_ts"])
-        fakta = T.tambah_kalender(T.gabung_cuaca(fakta, cuaca))
+        fakta = T.tambah_fitur(T.tambah_kalender(T.gabung_cuaca(fakta, cuaca)))
         load.load_dim_historical(conn, dim_baru)                          # L
         n = load.load_fact_trips(conn, fakta)
         load.catat_batch(conn, extract.nama_file_trip(bulan), bulan, ringkas, n)
@@ -120,8 +125,10 @@ def job_weather(conn):
     hari_ini = pd.Timestamp.now(tz=config.TZ).date()
     mulai = hari_ini - timedelta(days=config.CUACA_ULANG_HARI) if ada else \
         date(int(config.BULAN_AWAL[:4]), int(config.BULAN_AWAL[4:]), 1)
-    raw = extract.extract_weather(mulai, hari_ini, today=hari_ini)       # E
+    raw = extract.extract_etl_source3(mulai, hari_ini, today=hari_ini)  # E
     w = T.transform_weather(raw)                                          # T
+    for kol, norm in (("suhu_c", "suhu_norm"), ("angin_kmh", "angin_norm"), ("hujan_mm", "hujan_norm")):
+        w[norm] = T.minmax(w[kol], kol)
     n = load.load_weather(conn, w)                                        # L
     sampai_kini = w[w["hour_ts"] <= pd.Timestamp.now(tz=config.TZ).tz_localize(None)]
     diperbarui = load.perbarui_cuaca_fakta(conn, sampai_kini)
@@ -155,13 +162,36 @@ def job_backfill_stream(conn, path, chunk_hari=7):
     cuaca = load.baca_cuaca(conn, hasil["waktu"].min(), hasil["waktu"].max() + pd.Timedelta(hours=1))
     if len(cuaca) == 0:
         cuaca = _cuaca_untuk(hasil["waktu"].min(), hasil["waktu"].max())
-    hasil = T.tambah_kalender(T.gabung_cuaca(hasil, cuaca))
+    hasil = T.tambah_fitur(T.tambah_kalender(T.gabung_cuaca(hasil, cuaca)),
+                           kapasitas=dim_live.set_index("station_id")["capacity"])
     n = 0
     for _, potong in hasil.groupby(pd.to_datetime(hasil["waktu"]).dt.floor(f"{chunk_hari}D")):
         n += load.load_fact_status(conn, potong)
         conn.commit()
     return {"extract": len(raw), "transform": len(hasil), "load": n,
             "pesan": f"backfill {path}: {snaps['snapshot_dt'].min()} s.d. {snaps['snapshot_dt'].max()}"}
+
+
+def job_perkaya(conn, ukuran=200_000):
+    """Isi fitur, normalisasi, dan encoding pada baris fakta lama yang belum memilikinya (sekali jalan)."""
+    dim = load.baca_dim(conn)
+    kapasitas = dim.set_index("station_id")["capacity"]
+    total = 0
+    while True:
+        d = load.query_df(conn, """
+            select station_id, waktu, tanggal, jam, hari, akhir_pekan, suhu_c, hujan_mm, angin_kmh,
+                   trips_keluar, trips_masuk, sepeda_tersedia
+            from public.fact_station_30min where kategori_waktu is null order by waktu limit %s""", (ukuran,))
+        if d.empty:
+            break
+        d["waktu"] = pd.to_datetime(d["waktu"])
+        for c in ("suhu_c", "hujan_mm", "angin_kmh", "trips_keluar", "trips_masuk", "sepeda_tersedia"):
+            d[c] = pd.to_numeric(d[c], errors="coerce")
+        n = load.load_fitur_turunan(conn, T.tambah_fitur(d, kapasitas=kapasitas))
+        conn.commit()
+        total += n
+        print(f"[perkaya] {total:,} baris")
+    return {"load": total, "pesan": f"{total} baris fakta diperkaya dengan fitur turunan"}
 
 
 JOBS = {"stream": job_stream, "trips": job_trips, "weather": job_weather, "quality": job_quality}
@@ -183,6 +213,10 @@ def main(argv):
                     gagal.append(f"{nama}: {e}")
             if gagal:
                 raise RuntimeError("; ".join(gagal))
+        elif perintah == "trips-ulang":
+            _jalankan(conn, "trips_ulang", lambda c: job_trips(c, ulang=argv[1:]))
+        elif perintah == "perkaya":
+            _jalankan(conn, "perkaya", job_perkaya)
         elif perintah == "backfill-stream":
             _jalankan(conn, "backfill_stream", lambda c: job_backfill_stream(c, argv[1]))
         else:

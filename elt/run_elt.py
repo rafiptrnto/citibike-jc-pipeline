@@ -99,7 +99,7 @@ def elt_batch(conn, bulan, say=_say):
 
 
 AWALAN_STREAM = ("JC", "HB")      # ruang lingkup studi kasus: stasiun Jersey City dan Hoboken
-KEEP_DAYS_STREAM = 7              # retensi raw status GBFS (kuota gratis Supabase 500 MB)
+KEEP_DAYS_STREAM = 2              # retensi raw+silver status GBFS (kuota gratis Supabase 500 MB; fact menyimpan agregatnya)
 JAM_FACT_STREAM = 6               # hanya slot 6 jam terakhir yang dihitung ulang tiap snapshot
 
 

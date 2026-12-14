@@ -120,6 +120,7 @@ KATEGORI = {
 def jalankan(conn):
     gagal_kritis, hasil = [], []
     with conn.cursor() as cur:
+        cur.execute("set local statement_timeout = '600s'")
         for nama, sql, syarat, kritis, ket in CEK:
             cur.execute(sql)
             nilai = cur.fetchone()[0]

@@ -57,8 +57,8 @@ def _simpan_json_gz(subdir, nama, objek):
     return jalur
 
 
-def get_json(url, params=None, timeout=90, percobaan=4):
-    """GET JSON dengan percobaan ulang (jeda 5, 15, 45 detik) untuk galat jaringan sementara."""
+def get_json(url, params=None, timeout=90, percobaan=6):
+    """GET JSON dengan percobaan ulang (jeda 5, 15, 45, 60, 60 detik; HTTP 429 mengikuti Retry-After) untuk galat sementara."""
     for i in range(percobaan):
         try:
             r = requests.get(url, params=params, headers=config.HTTP_HEADERS, timeout=timeout)
@@ -71,7 +71,12 @@ def get_json(url, params=None, timeout=90, percobaan=4):
                 e.response is not None and e.response.status_code in (429, 500, 502, 503, 504))
             if not sementara or i == percobaan - 1:
                 raise
-            time.sleep(5 * 3 ** i)
+            jeda = min(5 * 3 ** i, 60)
+            if isinstance(e, requests.HTTPError) and e.response is not None:
+                ra = e.response.headers.get("Retry-After", "")
+                if ra.isdigit():
+                    jeda = min(max(jeda, int(ra)), 120)
+            time.sleep(jeda)
 
 
 # ---------------------------------------------------------------- GBFS (streaming)

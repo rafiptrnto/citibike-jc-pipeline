@@ -6,6 +6,7 @@
     python -m etl.run_etl backfill-stream FILE.csv   # sekali: snapshot lama dari Drive/Colab
     python -m etl.run_etl trips-ulang 202607 ...     # proses ulang bulan trip (aturan transformasi baru)
     python -m etl.run_etl perkaya                    # isi fitur/normalisasi/encoding pada baris lama
+    python -m etl.run_etl potong YYYY-MM-DD          # buang fakta + cuaca sebelum tanggal (batas penyimpanan)
 
 Setiap job mencatat waktu, jumlah baris per tahap, dan status ke tabel etl_log_run.
 """
@@ -194,6 +195,29 @@ def job_perkaya(conn, ukuran=200_000):
     return {"load": total, "pesan": f"{total} baris fakta diperkaya dengan fitur turunan"}
 
 
+def job_potong(conn, sejak):
+    """Buang data historis sebelum `sejak` dari fakta dan cuaca (per hari, agar tidak kena batas waktu query).
+    Catatan etl_batch_loaded sengaja dibiarkan, sehingga bulan lama tidak dimuat ulang."""
+    batas = date.fromisoformat(sejak)
+    with conn.cursor() as cur:
+        cur.execute("select min(tanggal) from fact_station_30min")
+        awal = cur.fetchone()[0]
+    total = 0
+    if awal is not None:
+        d = awal
+        while d < batas:
+            with conn.cursor() as cur:
+                cur.execute("delete from fact_station_30min where tanggal = %s", (d,))
+                total += cur.rowcount
+            conn.commit()
+            d += timedelta(days=1)
+    with conn.cursor() as cur:
+        cur.execute("delete from weather_hourly where hour_ts < %s", (batas,))
+        cuaca = cur.rowcount
+    conn.commit()
+    return {"load": total, "pesan": f"dibuang {total} baris fakta dan {cuaca} baris cuaca sebelum {batas}"}
+
+
 JOBS = {"stream": job_stream, "trips": job_trips, "weather": job_weather, "quality": job_quality}
 
 
@@ -217,6 +241,12 @@ def main(argv):
             _jalankan(conn, "trips_ulang", lambda c: job_trips(c, ulang=argv[1:]))
         elif perintah == "perkaya":
             _jalankan(conn, "perkaya", job_perkaya)
+        elif perintah == "potong":
+            _jalankan(conn, "potong", lambda c: job_potong(c, argv[1]))
+            conn.autocommit = True
+            with conn.cursor() as cur:
+                cur.execute("vacuum (analyze) fact_station_30min")
+                cur.execute("vacuum (analyze) weather_hourly")
         elif perintah == "backfill-stream":
             _jalankan(conn, "backfill_stream", lambda c: job_backfill_stream(c, argv[1]))
         else:

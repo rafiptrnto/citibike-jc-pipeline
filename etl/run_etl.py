@@ -199,27 +199,49 @@ def job_potong(conn, sejak):
     """Buang data historis sebelum `sejak` dari fakta dan cuaca.
     Dihapus per stasiun lewat indeks kunci utama (station_id, waktu) dalam potongan kecil dengan jeda,
     agar database gratis yang IO-nya terbatas tidak terbebani dan streaming tetap berjalan.
-    Catatan etl_batch_loaded sengaja dibiarkan, sehingga bulan lama tidak dimuat ulang."""
+    Batas waktu dipasang per transaksi (set local) supaya tetap berlaku lewat pooler. Potongan yang gagal
+    dilewati lalu dicoba lagi (maks. 3 putaran). Catatan etl_batch_loaded sengaja dibiarkan."""
     import time
+    import psycopg2
     batas = date.fromisoformat(sejak)
-    with conn.cursor() as cur:
-        cur.execute("set statement_timeout = '300s'")
-        cur.execute("select station_id from dim_station order by station_id")
-        stasiun = [r[0] for r in cur.fetchall()]
-    conn.commit()
-    total = 0
-    for i, sid in enumerate(stasiun, 1):
+
+    def jalan(sql, args=()):
         with conn.cursor() as cur:
-            cur.execute("delete from fact_station_30min where station_id = %s and waktu < %s", (sid, batas))
-            total += cur.rowcount
+            cur.execute("set local statement_timeout = '600s'")
+            cur.execute(sql, args)
+            n = cur.rowcount
         conn.commit()
-        if i % 10 == 0:
-            print(f"[potong] {i}/{len(stasiun)} stasiun, {total} baris dibuang", flush=True)
-        time.sleep(2)
-    with conn.cursor() as cur:
-        cur.execute("delete from weather_hourly where hour_ts < %s", (batas,))
-        cuaca = cur.rowcount
-    conn.commit()
+        return n
+
+    try:
+        stasiun = []
+        with conn.cursor() as cur:
+            cur.execute("set local statement_timeout = '600s'")
+            cur.execute("select station_id from dim_station order by station_id")
+            stasiun = [r[0] for r in cur.fetchall()]
+        conn.commit()
+    except psycopg2.Error:
+        conn.rollback()
+        raise
+    total, sisa = 0, list(stasiun)
+    for putaran in range(1, 4):
+        gagal = []
+        for sid in sisa:
+            try:
+                total += jalan("delete from fact_station_30min where station_id = %s and waktu < %s", (sid, batas))
+            except psycopg2.Error as e:
+                conn.rollback()
+                gagal.append(sid)
+                print(f"[potong] {sid} gagal (putaran {putaran}): {str(e).strip()[:80]}", flush=True)
+                time.sleep(10)
+            time.sleep(2)
+        print(f"[potong] putaran {putaran}: {len(sisa) - len(gagal)}/{len(sisa)} stasiun beres, {total} baris dibuang", flush=True)
+        sisa = gagal
+        if not sisa:
+            break
+    cuaca = jalan("delete from weather_hourly where hour_ts < %s", (batas,))
+    if sisa:
+        raise RuntimeError(f"{len(sisa)} stasiun belum terpotong: {sisa[:5]}")
     return {"load": total, "pesan": f"dibuang {total} baris fakta dan {cuaca} baris cuaca sebelum {batas}"}
 
 

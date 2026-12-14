@@ -196,21 +196,26 @@ def job_perkaya(conn, ukuran=200_000):
 
 
 def job_potong(conn, sejak):
-    """Buang data historis sebelum `sejak` dari fakta dan cuaca (per hari, agar tidak kena batas waktu query).
+    """Buang data historis sebelum `sejak` dari fakta dan cuaca.
+    Dihapus per stasiun lewat indeks kunci utama (station_id, waktu) dalam potongan kecil dengan jeda,
+    agar database gratis yang IO-nya terbatas tidak terbebani dan streaming tetap berjalan.
     Catatan etl_batch_loaded sengaja dibiarkan, sehingga bulan lama tidak dimuat ulang."""
+    import time
     batas = date.fromisoformat(sejak)
     with conn.cursor() as cur:
-        cur.execute("select min(tanggal) from fact_station_30min")
-        awal = cur.fetchone()[0]
+        cur.execute("set statement_timeout = '300s'")
+        cur.execute("select station_id from dim_station order by station_id")
+        stasiun = [r[0] for r in cur.fetchall()]
+    conn.commit()
     total = 0
-    if awal is not None:
-        d = awal
-        while d < batas:
-            with conn.cursor() as cur:
-                cur.execute("delete from fact_station_30min where tanggal = %s", (d,))
-                total += cur.rowcount
-            conn.commit()
-            d += timedelta(days=1)
+    for i, sid in enumerate(stasiun, 1):
+        with conn.cursor() as cur:
+            cur.execute("delete from fact_station_30min where station_id = %s and waktu < %s", (sid, batas))
+            total += cur.rowcount
+        conn.commit()
+        if i % 10 == 0:
+            print(f"[potong] {i}/{len(stasiun)} stasiun, {total} baris dibuang", flush=True)
+        time.sleep(2)
     with conn.cursor() as cur:
         cur.execute("delete from weather_hourly where hour_ts < %s", (batas,))
         cuaca = cur.rowcount

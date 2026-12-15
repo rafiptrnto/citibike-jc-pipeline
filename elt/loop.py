@@ -37,7 +37,7 @@ def satu_putaran():
                     fn(conn)
                 except Exception as e:
                     print(f"[elt-loop] {fn.__name__} gagal: {type(e).__name__}")
-        if dt.datetime.now(dt.timezone.utc).minute < 10:  # sekali per jam: segarkan tabel ringkasan dashboard
+        if True:  # tiap putaran (10 menit): segarkan tabel ringkasan dashboard (refresh_all ~4-8 detik)
             try:
                 with conn.cursor() as cur:
                     cur.execute("select dash.refresh_all()")

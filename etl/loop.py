@@ -28,6 +28,7 @@ def perlu_harian(conn, sekarang):
 
 
 def satu_putaran():
+    mulai_putaran = time.time()
     conn = load.connect()
     try:
         try:
@@ -40,7 +41,8 @@ def satu_putaran():
                     run_etl._jalankan(conn, nama, run_etl.JOBS[nama])
                 except Exception as e:
                     print(f"[loop] {nama} gagal (tercatat di etl_log_run): {type(e).__name__}")
-        if True:  # tiap putaran (10 menit): segarkan tabel ringkasan dashboard (refresh_all ~4-8 detik)
+        # tiap putaran (10 menit): segarkan ringkasan dashboard (~4-8 detik), tetapi lewati jika putaran sudah lambat
+        if time.time() - mulai_putaran < 360:
             try:
                 with conn.cursor() as cur:
                     cur.execute("select dash.refresh_all()")

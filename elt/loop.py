@@ -38,8 +38,9 @@ def satu_putaran():
                     fn(conn)
                 except Exception as e:
                     print(f"[elt-loop] {fn.__name__} gagal: {type(e).__name__}")
-        # tiap putaran (10 menit): segarkan ringkasan dashboard (~4-8 detik), tetapi lewati jika putaran sudah lambat
-        if time.time() - mulai_putaran < 360:
+        # tiap 30 menit (setiap putaran ke-3): segarkan ringkasan dashboard; lewati jika putaran sudah lambat.
+        # Looker memakai cache 15 menit, jadi refresh lebih sering tidak banyak gunanya dan membebani database gratis.
+        if int(time.time() // INTERVAL_DETIK) % 3 == 0 and time.time() - mulai_putaran < 360:
             try:
                 with conn.cursor() as cur:
                     cur.execute("select dash.refresh_all()")

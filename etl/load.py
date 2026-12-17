@@ -41,8 +41,17 @@ KOLOM_FITUR_TURUNAN = ["kategori_waktu", "kategori_waktu_kode", "jam_sibuk", "su
 def connect():
     if not config.DATABASE_URL:
         raise RuntimeError("DATABASE_URL belum diisi (GitHub Secret / variabel lingkungan).")
+    import time
     try:
-        return psycopg2.connect(config.DATABASE_URL, connect_timeout=30)
+        # Database gratis kadang menolak koneksi sesaat (pooler lambat); coba ulang beberapa kali
+        # sebelum menyerah supaya satu putaran 10 menit tidak terlewat.
+        for percobaan in range(4):
+            try:
+                return psycopg2.connect(config.DATABASE_URL, connect_timeout=30)
+            except psycopg2.OperationalError:
+                if percobaan == 3:
+                    raise
+                time.sleep(20)
     except Exception as e:
         # Pesan asli psycopg2 bisa memuat potongan connection string (termasuk password),
         # jadi tidak pernah dicetak ke log publik GitHub Actions.

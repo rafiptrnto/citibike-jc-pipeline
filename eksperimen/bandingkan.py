@@ -1,0 +1,237 @@
+"""Eksperimen ETL vs ELT (Bagian IV tugas besar) di PostgreSQL lokal yang terisolasi (tidak menyentuh Supabase).
+
+Beban kerja : trip data Citi Bike Jersey City Oktober-November 2026 (sama dengan cakupan warehouse) + cuaca.
+Skala       : 25%, 50%, 75%, 100% baris trip (sampel acak tetap, SAMA untuk ETL dan ELT).
+Ulangan     : 3 kali per kombinasi; hasil dilaporkan sebagai rata-rata dan simpangan baku.
+Tahap       : ETL  = Extract (baca file) -> Transform (Python/pandas) -> Load (upsert ke fakta)
+              ELT  = Extract (baca file) -> Load (COPY ke raw) -> Transform (SQL di database)
+Metrik      : waktu per tahap, waktu end-to-end, memori puncak (proses Python + server PostgreSQL, PSS),
+              ukuran penyimpanan, kualitas (baris bersih/dibuang), kesamaan hasil (checksum tabel fakta).
+Cuaca dan dimensi stasiun disiapkan sama untuk keduanya dan tidak ikut diukur.
+
+  python -m eksperimen.bandingkan --siapkan      # unduh trip + cuaca sekali
+  python -m eksperimen.bandingkan --semua        # seluruh eksperimen -> eksperimen/hasil/*.csv
+"""
+import argparse
+import json
+import os
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parent
+DATA, HASIL = ROOT / "data", ROOT / "hasil"
+BULAN = ["202610", "202611"]
+SKALA = [0.25, 0.5, 0.75, 1.0]
+ULANG = 3
+PORT = os.environ.get("EXP_PGPORT", "5433")
+BIN = next(Path("/usr/lib/postgresql").glob("*/bin"), None)
+
+
+# ------------------------------------------------------------------ memori (PSS) proses Python + server PostgreSQL
+def _pss_mb(pid):
+    try:
+        for baris in open(f"/proc/{pid}/smaps_rollup"):
+            if baris.startswith("Pss:"):
+                return int(baris.split()[1]) / 1024
+    except OSError:
+        pass
+    return 0.0
+
+
+def _pids_pg():
+    out = []
+    for d in os.listdir("/proc"):
+        if d.isdigit():
+            try:
+                cmd = open(f"/proc/{d}/cmdline", "rb").read().decode(errors="ignore")
+                if "postgres" in cmd and os.stat(f"/proc/{d}").st_uid == os.getuid():
+                    out.append(int(d))
+            except OSError:
+                pass
+    return out
+
+
+class Pemantau(threading.Thread):
+    """Mengambil sampel memori tiap 0,1 detik; menyimpan puncak Python, puncak PostgreSQL, dan puncak gabungan."""
+    def __init__(self):
+        super().__init__(daemon=True)
+        self.stop, self.py, self.pg, self.total = False, 0.0, 0.0, 0.0
+
+    def run(self):
+        while not self.stop:
+            p, g = _pss_mb(os.getpid()), sum(_pss_mb(x) for x in _pids_pg())
+            self.py, self.pg, self.total = max(self.py, p), max(self.pg, g), max(self.total, p + g)
+            time.sleep(0.1)
+
+
+# ------------------------------------------------------------------ persiapan data
+def siapkan():
+    from datetime import date
+
+    from elt import extract as xe
+    from etl import extract as x
+    DATA.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+    os.environ["RAW_DIR"] = str(DATA / "raw_zip")
+    x.RAW_DIR = Path(os.environ["RAW_DIR"])
+    for b in BULAN:
+        df = x.extract_etl_source1(b)
+        df.to_csv(DATA / f"JC-{b}.csv", index=False)
+        print(f"{b}: {len(df):,} baris")
+    json.dump({"detik_unduh_s3": round(time.time() - t0, 2)}, open(DATA / "unduh.json", "w"))
+    mulai, akhir = date(2026, 10, 1), date(2026, 11, 30)
+    x.extract_weather(mulai, akhir).to_pickle(DATA / "cuaca_etl.pkl")
+    xe.extract_weather_raw(mulai, akhir).to_pickle(DATA / "cuaca_elt.pkl")
+    for skala in SKALA:
+        for b in BULAN:
+            d = pd.read_csv(DATA / f"JC-{b}.csv", dtype=str, keep_default_na=False)
+            d.sample(frac=skala, random_state=7).sort_index().to_csv(DATA / f"JC-{b}-{int(skala * 100)}.csv", index=False)
+
+
+# ------------------------------------------------------------------ database lokal
+def _sh(*args):
+    subprocess.run(args, check=True, capture_output=True)
+
+
+def mulai_server(pgdata="/tmp/exp_pgdata"):
+    _sh(str(BIN / "initdb"), "-D", pgdata, "-A", "trust", "-U", "postgres")
+    _sh(str(BIN / "pg_ctl"), "-D", pgdata, "-o", f"-p {PORT} -k /tmp -c fsync=off", "-l", "/tmp/exp_pg.log", "-w", "start")
+    return pgdata
+
+
+def hentikan_server(pgdata):
+    _sh(str(BIN / "pg_ctl"), "-D", pgdata, "-m", "fast", "stop")
+
+
+def url(db):
+    return f"postgresql://postgres@127.0.0.1:{PORT}/{db}"
+
+
+def sql_file(db, *files):
+    for f in files:
+        subprocess.run(["psql", url(db), "-v", "ON_ERROR_STOP=1", "-q", "-f", str(f)], check=True, capture_output=True)
+
+
+# ------------------------------------------------------------------ satu eksperimen
+def satu(pendekatan, skala, ulangan):
+    db = f"exp_{pendekatan}"
+    os.environ["DATABASE_URL"] = url(db)
+    sql_file("postgres", "/dev/null")
+    subprocess.run(["psql", url("postgres"), "-q", "-c", f"drop database if exists {db}", "-c", f"create database {db}"],
+                   check=True, capture_output=True)
+    repo = ROOT.parent
+    sql_file(db, *( [repo / "sql/001_etl_schema.sql", repo / "sql/003_etl_fitur.sql"] if pendekatan == "etl" else [repo / "sql/002_elt_schema.sql"]))
+    from etl import config, load
+    from etl import transform as T
+    conn = load.connect()
+    # ---- persiapan yang sama untuk keduanya (tidak diukur): cuaca
+    if pendekatan == "etl":
+        w = T.transform_weather(pd.read_pickle(DATA / "cuaca_etl.pkl"))
+        for kol, norm in (("suhu_c", "suhu_norm"), ("angin_kmh", "angin_norm"), ("hujan_mm", "hujan_norm")):
+            w[norm] = T.minmax(w[kol], kol)
+        load.load_weather(conn, w)
+    else:
+        from elt import load as eload
+        from elt import transform as et
+        eload.load_weather_raw(conn, pd.read_pickle(DATA / "cuaca_elt.pkl"), config.ARCHIVE_URL)
+        et.transform_cuaca(conn)
+    conn.commit()
+
+    mem = Pemantau()
+    mem.start()
+    t = {"extract": 0.0, "transform": 0.0, "load": 0.0}
+    r = {"mentah": 0, "bersih": 0}
+    tot0 = time.time()
+    for bulan in BULAN:
+        os.environ["DEMO_TRIP_FILE"] = str(DATA / f"JC-{bulan}-{int(skala * 100)}.csv")
+        if pendekatan == "etl":
+            from etl import extract
+            a = time.time(); raw = extract.extract_etl_source1(bulan); t["extract"] += time.time() - a
+            a = time.time()
+            dim = load.baca_dim(conn)
+            bersih, ringkas = T.bersihkan_trips(raw, bulan)
+            bersih, dim_baru = T.petakan_stasiun_trip(bersih, dim)
+            fakta = T.agregasi_trips(bersih, bulan)
+            awal = pd.Timestamp(f"{bulan[:4]}-{bulan[4:]}-01"); akhir = awal + pd.offsets.MonthBegin(1)
+            cuaca = load.baca_cuaca(conn, awal.to_pydatetime(), akhir.to_pydatetime())
+            cuaca["hour_ts"] = pd.to_datetime(cuaca["hour_ts"])
+            fakta = T.tambah_fitur(T.tambah_kalender(T.gabung_cuaca(fakta, cuaca)))
+            t["transform"] += time.time() - a
+            a = time.time(); load.load_dim_historical(conn, dim_baru); load.load_fact_trips(conn, fakta); conn.commit()
+            t["load"] += time.time() - a
+            r["mentah"] += ringkas["baris_mentah"]; r["bersih"] += ringkas["baris_bersih"]
+        else:
+            from elt import extract
+            a = time.time(); trips, src = extract.extract_trips_raw(bulan); t["extract"] += time.time() - a
+            a = time.time(); batch, n, _ = eload.load_trips_raw(conn, trips, bulan, src); conn.commit(); t["load"] += time.time() - a
+            a = time.time(); ringkas = et.transform_trips(conn, bulan, batch, lambda *x: None); conn.commit(); t["transform"] += time.time() - a
+            r["mentah"] += ringkas["mentah"]; r["bersih"] += ringkas["bersih"]
+    ujung = time.time() - tot0
+    time.sleep(0.3)
+    mem.stop = True
+    fakta_t = "public.fact_station_30min" if pendekatan == "etl" else "elt.fact_station_30min"
+    with conn.cursor() as cur:
+        cur.execute(f"select count(*), coalesce(sum(trips_keluar),0), coalesce(sum(trips_masuk),0), "
+                    f"md5(string_agg(station_id||waktu::text||trips_keluar||'/'||trips_masuk, ',' order by station_id, waktu)) from {fakta_t}")
+        n_fakta, s_k, s_m, md5 = cur.fetchone()
+        cur.execute("select coalesce(sum(pg_total_relation_size(c.oid)),0) from pg_class c join pg_namespace n on n.oid=c.relnamespace "
+                    "where c.relkind='r' and n.nspname in ('public','raw_elt','elt')")
+        ukuran = cur.fetchone()[0]
+    conn.close()
+    return {"pendekatan": pendekatan, "skala": skala, "ulangan": ulangan, "baris_mentah": r["mentah"],
+            "baris_bersih": r["bersih"], "dibuang": r["mentah"] - r["bersih"], "baris_fakta": int(n_fakta),
+            "trips_keluar": int(s_k), "trips_masuk": int(s_m), "checksum": md5,
+            "detik_extract": round(t["extract"], 2), "detik_transform": round(t["transform"], 2),
+            "detik_load": round(t["load"], 2), "detik_total": round(ujung, 2),
+            "memori_puncak_python_mb": round(mem.py, 1), "memori_puncak_postgres_mb": round(mem.pg, 1),
+            "memori_puncak_total_mb": round(mem.total, 1), "ukuran_mb": round(ukuran / 1e6, 1)}
+
+
+def semua():
+    HASIL.mkdir(parents=True, exist_ok=True)
+    pgdata = mulai_server()
+    baris = []
+    try:
+        for ulangan in range(1, ULANG + 1):
+            for skala in SKALA:
+                for p in ("etl", "elt"):
+                    out = subprocess.run([sys.executable, "-m", "eksperimen.bandingkan", "--satu", p, str(skala), str(ulangan)],
+                                         capture_output=True, text=True, cwd=ROOT.parent, env=os.environ.copy())
+                    if out.returncode:
+                        raise RuntimeError(out.stderr[-2000:])
+                    h = json.loads(out.stdout.strip().splitlines()[-1])
+                    baris.append(h)
+                    print(p, skala, ulangan, h["detik_total"], "s", h["memori_puncak_total_mb"], "MB", flush=True)
+    finally:
+        hentikan_server(pgdata)
+    df = pd.DataFrame(baris)
+    df.to_csv(HASIL / "mentah.csv", index=False)
+    kunci = ["pendekatan", "skala"]
+    angka = [c for c in df.columns if c.startswith(("detik", "memori", "ukuran")) or c in ("baris_fakta", "baris_bersih", "dibuang")]
+    rata, std = df.groupby(kunci)[angka].mean().round(2), df.groupby(kunci)[angka].std().round(2)
+    ringkas = rata.join(std, lsuffix="_rata", rsuffix="_std").reset_index()
+    ringkas.to_csv(HASIL / "ringkasan.csv", index=False)
+    sama = df.groupby(["skala", "ulangan"])["checksum"].nunique().eq(1)
+    json.dump({"hasil_fakta_identik": bool(sama.all()), "jumlah_perbandingan": int(len(sama)),
+               "cpu": os.cpu_count()}, open(HASIL / "kesamaan.json", "w"))
+    print(ringkas.to_string())
+    print("Hasil fakta ETL = ELT pada semua skala/ulangan:", bool(sama.all()))
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--siapkan", action="store_true")
+    ap.add_argument("--semua", action="store_true")
+    ap.add_argument("--satu", nargs=3, metavar=("PENDEKATAN", "SKALA", "ULANGAN"))
+    a = ap.parse_args()
+    if a.siapkan:
+        siapkan()
+    elif a.semua:
+        semua()
+    else:
+        print(json.dumps(satu(a.satu[0], float(a.satu[1]), int(a.satu[2]))))

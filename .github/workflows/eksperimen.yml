@@ -1,0 +1,35 @@
+name: Eksperimen ETL vs ELT
+
+# PostgreSQL lokal di runner (terisolasi dari Supabase). Hasil: artifact eksperimen-hasil (CSV).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  eksperimen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Spesifikasi lingkungan
+        run: |
+          { echo "cpu: $(nproc)"; grep MemTotal /proc/meminfo; lsb_release -d; python --version; /usr/lib/postgresql/*/bin/postgres --version; pip list 2>/dev/null | grep -i -E "^(pandas|numpy|psycopg2) "; } | tee spesifikasi.txt
+      - name: Siapkan data (unduh trip dan cuaca)
+        run: python -m eksperimen.bandingkan --siapkan
+      - name: Jalankan eksperimen
+        run: python -m eksperimen.bandingkan --semua
+      - name: Simpan hasil
+        uses: actions/upload-artifact@v4
+        with:
+          name: eksperimen-hasil
+          path: |
+            eksperimen/hasil
+            eksperimen/data/unduh.json
+            spesifikasi.txt

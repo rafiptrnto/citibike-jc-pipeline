@@ -194,7 +194,7 @@ def satu(pendekatan, skala, ulangan):
             "detik_extract": round(t["extract"], 2), "detik_transform": round(t["transform"], 2),
             "detik_load": round(t["load"], 2), "detik_total": round(ujung, 2),
             "memori_puncak_python_mb": round(mem.py, 1), "memori_puncak_postgres_mb": round(mem.pg, 1),
-            "memori_puncak_total_mb": round(mem.total, 1), "ukuran_mb": round(ukuran / 1e6, 1)}
+            "memori_puncak_total_mb": round(mem.total, 1), "ukuran_mb": round(float(ukuran) / 1e6, 1)}
 
 
 def semua():

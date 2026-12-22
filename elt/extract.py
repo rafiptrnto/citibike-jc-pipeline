@@ -6,6 +6,7 @@ disimpan ke storage adalah data mentah; konversi tipe dan pembersihan baru dilak
 setelah load, di dalam database.
 """
 import io
+import os
 import zipfile
 
 import pandas as pd
@@ -21,6 +22,9 @@ KOLOM_TRIPS = ["ride_id", "rideable_type", "started_at", "ended_at", "start_stat
 
 def extract_trips_raw(bulan):
     """Trip data satu bulan sebagai DataFrame teks. None jika file belum dipublikasikan."""
+    lokal = os.environ.get("DEMO_TRIP_FILE")        # mode demo: pakai file lokal sebagai pengganti S3
+    if lokal:
+        return pd.read_csv(lokal, dtype=str, keep_default_na=False, na_filter=False), f"DEMO:{os.path.basename(lokal)}"
     csv_name = f"JC-{bulan}-citibike-tripdata.csv"
     for zip_name in (f"{csv_name}.zip", f"JC-{bulan}-citibike-tripdata.zip"):
         r = requests.get(f"{config.S3_BASE}/{zip_name}", headers=config.HTTP_HEADERS, timeout=300)

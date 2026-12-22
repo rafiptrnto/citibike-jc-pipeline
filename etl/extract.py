@@ -177,6 +177,11 @@ def extract_etl_source1(bulan):
     """Sumber 1: trip data bulanan Citi Bike (file ZIP berisi CSV, S3).
     File ZIP asli disimpan ke direktori data lake sebelum dibaca. Tanpa cleaning. None jika belum terbit."""
     mulai = datetime.now(timezone.utc)
+    lokal = os.environ.get("DEMO_TRIP_FILE")        # mode demo: pakai file lokal sebagai pengganti S3
+    if lokal:
+        df = pd.read_csv(lokal, dtype={"start_station_id": "string", "end_station_id": "string"})
+        _catat_extract(f"Trip data DEMO {bulan}", lokal, len(df), df.shape[1], os.path.getsize(lokal), mulai)
+        return df
     csv_name = nama_file_trip(bulan)
     for zip_name in (f"{csv_name}.zip", f"JC-{bulan}-citibike-tripdata.zip"):
         r = requests.get(f"{config.S3_BASE}/{zip_name}", headers=config.HTTP_HEADERS, timeout=300)

@@ -1,0 +1,50 @@
+name: Demo data baru (presentasi)
+
+# Dijalankan manual dari tab Actions saat demo. Memasukkan file dummy (demo/data) lewat jalur ETL dan ELT
+# yang sama dengan pipeline asli. Pilih aksi "bersihkan" setelah demo selesai.
+on:
+  workflow_dispatch:
+    inputs:
+      aksi:
+        description: "dry-run = uji tanpa database; muat = masukkan data dummy; bersihkan = hapus data dummy"
+        type: choice
+        options: [dry-run, muat, bersihkan]
+        default: dry-run
+
+permissions:
+  contents: read
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Dry-run (tanpa database)
+        if: inputs.aksi == 'dry-run'
+        run: python -m demo.jalankan_demo --dry-run
+      - name: Muat data dummy ke ETL
+        if: inputs.aksi == 'muat'
+        run: python -m demo.jalankan_demo --etl
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - name: Muat data dummy ke ELT
+        if: inputs.aksi == 'muat'
+        run: python -m demo.jalankan_demo --elt
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_ELT }}
+      - name: Bersihkan data dummy dari ETL
+        if: inputs.aksi == 'bersihkan'
+        run: python -m demo.bersihkan_demo --etl
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - name: Bersihkan data dummy dari ELT
+        if: inputs.aksi == 'bersihkan'
+        run: python -m demo.bersihkan_demo --elt
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_ELT }}

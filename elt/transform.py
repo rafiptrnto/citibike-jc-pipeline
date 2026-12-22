@@ -124,7 +124,7 @@ insert into elt.fact_station_30min (station_id, waktu, tanggal, jam, hari, akhir
 with awal as (select to_date(%(bulan)s || '01', 'YYYYMMDD')::timestamp as t),
 stasiun as (select start_sid as sid from elt.trips_clean where bulan = %(bulan)s and start_sid is not null
             union select end_sid from elt.trips_clean where bulan = %(bulan)s and end_sid is not null),
-slot as (select generate_series(a.t, a.t + interval '1 month' - interval '30 minutes', interval '30 minutes') as w
+slot as (select generate_series(a.t, least(a.t + interval '1 month', %(batas)s::timestamp) - interval '30 minutes', interval '30 minutes') as w
          from awal a),
 grid as (select s.sid, sl.w from stasiun s cross join slot sl),
 k as (select start_sid as sid, date_bin('30 minutes', started_at, ORIGIN) as w, count(*) as n
@@ -234,10 +234,12 @@ def _hitung(cur, tabel):
     return cur.fetchone()[0]
 
 
-def transform_trips(conn, bulan, batch_id, say=print):
+def transform_trips(conn, bulan, batch_id, say=print, batas=None):
     """Transformasi trip data bulan `bulan` dari batch raw `batch_id`. Mengembalikan ringkasan jumlah baris."""
+    import pandas as pd
     from etl import config
-    p = {"bulan": bulan, "batch": batch_id, "dmin": config.DURASI_MIN_DETIK, "dmax": config.DURASI_MAX_DETIK}
+    p = {"bulan": bulan, "batch": batch_id, "dmin": config.DURASI_MIN_DETIK, "dmax": config.DURASI_MAX_DETIK,
+         "batas": batas or (pd.Timestamp(f"{bulan[:4]}-{bulan[4:]}-01") + pd.offsets.MonthBegin(1)).to_pydatetime()}
     ringkas = {}
     with conn.cursor() as cur:
         cur.execute("select baris_load, baris_extract from raw_elt.load_batch where batch_id = %s", (batch_id,))

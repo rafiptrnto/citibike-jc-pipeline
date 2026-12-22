@@ -162,6 +162,9 @@ def satu(pendekatan, skala, ulangan):
             awal = pd.Timestamp(f"{bulan[:4]}-{bulan[4:]}-01"); akhir = awal + pd.offsets.MonthBegin(1)
             cuaca = load.baca_cuaca(conn, awal.to_pydatetime(), akhir.to_pydatetime())
             cuaca["hour_ts"] = pd.to_datetime(cuaca["hour_ts"])
+            for c in cuaca.columns.drop("hour_ts"):
+                if cuaca[c].dtype == object:
+                    cuaca[c] = pd.to_numeric(cuaca[c], errors="coerce")      # numeric PostgreSQL -> Decimal -> float
             fakta = T.tambah_fitur(T.tambah_kalender(T.gabung_cuaca(fakta, cuaca)))
             t["transform"] += time.time() - a
             a = time.time(); load.load_dim_historical(conn, dim_baru); load.load_fact_trips(conn, fakta); conn.commit()

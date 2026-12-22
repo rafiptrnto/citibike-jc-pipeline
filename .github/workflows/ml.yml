@@ -1,0 +1,28 @@
+name: Machine learning (ETL vs ELT)
+
+# Melatih model yang sama dari warehouse ETL dan ELT, menyimpan metrik ke tabel ml_hasil di masing-masing database.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ml:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt -r requirements-ml.txt
+      - name: Latih dari warehouse ETL
+        run: python -m ml.latih_model --sumber etl
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - name: Latih dari warehouse ELT
+        run: python -m ml.latih_model --sumber elt
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_ELT }}

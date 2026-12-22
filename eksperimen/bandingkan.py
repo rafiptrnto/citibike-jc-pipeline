@@ -101,6 +101,7 @@ def _sh(*args):
 def mulai_server(pgdata="/tmp/exp_pgdata"):
     _sh(str(BIN / "initdb"), "-D", pgdata, "-A", "trust", "-U", "postgres")
     _sh(str(BIN / "pg_ctl"), "-D", pgdata, "-o", f"-p {PORT} -k /tmp -c fsync=off", "-l", "/tmp/exp_pg.log", "-w", "start")
+    subprocess.run(["psql", url("postgres"), "-q", "-c", "create role anon nologin"], check=True, capture_output=True)  # role bawaan Supabase dipakai skema
     return pgdata
 
 
@@ -114,14 +115,15 @@ def url(db):
 
 def sql_file(db, *files):
     for f in files:
-        subprocess.run(["psql", url(db), "-v", "ON_ERROR_STOP=1", "-q", "-f", str(f)], check=True, capture_output=True)
+        r = subprocess.run(["psql", url(db), "-v", "ON_ERROR_STOP=1", "-q", "-f", str(f)], capture_output=True, text=True)
+        if r.returncode:
+            raise RuntimeError(f"psql gagal pada {f}: {r.stderr[-800:]}")
 
 
 # ------------------------------------------------------------------ satu eksperimen
 def satu(pendekatan, skala, ulangan):
     db = f"exp_{pendekatan}"
     os.environ["DATABASE_URL"] = url(db)
-    sql_file("postgres", "/dev/null")
     subprocess.run(["psql", url("postgres"), "-q", "-c", f"drop database if exists {db}", "-c", f"create database {db}"],
                    check=True, capture_output=True)
     repo = ROOT.parent

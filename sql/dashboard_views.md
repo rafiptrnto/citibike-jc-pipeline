@@ -25,3 +25,18 @@ Definisi lengkap ada di `sql/005_dash_v_stasiun_harian.sql`. Kolom `tanggal`, `t
 stasiun mengikuti ketiga filter dashboard. Kolom `kelompok_kosong` dipakai untuk histogram di halaman Analisis Detail.
 Di Looker Studio persentase dihitung dengan field `Persen Slot Kosong` = `SUM(n_kosong) / SUM(n_status) * 100` dan
 `Persen Slot Penuh` = `SUM(n_penuh) / SUM(n_status) * 100`; jangan menjumlah `pct_kosong` atau `pct_penuh`.
+
+## Tabel dash.banding (dashboard ETL vs ELT)
+
+Diisi `banding/kumpulkan.py` lewat workflow `ml.yml` (harian). Kolom `bagian` memilih isi tiap grafik:
+
+| bagian | isi | halaman |
+|---|---|---|
+| kesimpulan, keputusan | pemenang per metrik; selisih sampai 2% = seri | Ringkasan |
+| tahap, skala | waktu per tahap; waktu terhadap jumlah trip (25/50/75/100%) | Ringkasan |
+| sd_ram, sd_cpu, sd_io, sd_throughput, skala_ram | pemakaian sumber daya | Pemakaian Sumber Daya |
+| baris | jumlah baris per tahap (mentah, bersih, fakta) | Kualitas Data dan Pipeline |
+| validasi | aturan yang sama di kedua pipeline; `nilai` = pelanggaran pada data mentah, `nilai_etl`/`nilai_elt` = pelanggaran pada hasil | Kualitas Data dan Pipeline |
+| kelengkapan | persen slot 30 menit per hari yang punya snapshot, sejak 23 Okt 2026 | Kualitas Data dan Pipeline |
+
+Aturan "Sepeda tidak melebihi kapasitas stasiun" gagal di kedua pipeline karena nilai itu sudah ada pada sumber GBFS.

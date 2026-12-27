@@ -70,10 +70,17 @@ class Pemantau(threading.Thread):
 
 
 # ------------------------------------------------------------------ persiapan data
-def siapkan():
-    from datetime import date
+def baca_cuaca_tersimpan():
+    """Cuaca Open-Meteo Okt-Nov 2026 dari repo (API membatasi IP runner GitHub, HTTP 429; sekaligus agar bisa diulang persis)."""
+    teks = pd.read_csv(ROOT / "cuaca_okt_nov_2026.csv", dtype=str)
+    angka = teks.copy()
+    angka["hour_ts"] = pd.to_datetime(angka["hour_ts"])
+    for c in ("temperature_2m", "precipitation", "wind_speed_10m"):
+        angka[c] = pd.to_numeric(angka[c])
+    return angka, teks
 
-    from elt import extract as xe
+
+def siapkan():
     from etl import extract as x
     DATA.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
@@ -84,9 +91,9 @@ def siapkan():
         df.to_csv(DATA / f"JC-{b}.csv", index=False)
         print(f"{b}: {len(df):,} baris")
     json.dump({"detik_unduh_s3": round(time.time() - t0, 2)}, open(DATA / "unduh.json", "w"))
-    mulai, akhir = date(2026, 10, 1), date(2026, 11, 30)
-    x.extract_weather(mulai, akhir).to_pickle(DATA / "cuaca_etl.pkl")
-    xe.extract_weather_raw(mulai, akhir).to_pickle(DATA / "cuaca_elt.pkl")
+    cuaca_etl, cuaca_elt = baca_cuaca_tersimpan()
+    cuaca_etl.to_pickle(DATA / "cuaca_etl.pkl")
+    cuaca_elt.to_pickle(DATA / "cuaca_elt.pkl")
     for skala in SKALA:
         for b in BULAN:
             d = pd.read_csv(DATA / f"JC-{b}.csv", dtype=str, keep_default_na=False)

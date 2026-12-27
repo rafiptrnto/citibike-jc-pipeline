@@ -101,7 +101,7 @@ def _sh(*args):
 def mulai_server(pgdata="/tmp/exp_pgdata"):
     _sh(str(BIN / "initdb"), "-D", pgdata, "-A", "trust", "-U", "postgres")
     _sh(str(BIN / "pg_ctl"), "-D", pgdata, "-o", f"-p {PORT} -k /tmp -c fsync=off", "-l", "/tmp/exp_pg.log", "-w", "start")
-    subprocess.run(["psql", url("postgres"), "-q", "-c", "create role anon nologin"], check=True, capture_output=True)  # role bawaan Supabase dipakai skema
+    subprocess.run(["psql", "-q", "-c", "create role anon nologin", url("postgres")], check=True, capture_output=True)  # role bawaan Supabase dipakai skema
     return pgdata
 
 
@@ -115,7 +115,7 @@ def url(db):
 
 def sql_file(db, *files):
     for f in files:
-        r = subprocess.run(["psql", url(db), "-v", "ON_ERROR_STOP=1", "-q", "-f", str(f)], capture_output=True, text=True)
+        r = subprocess.run(["psql", "-v", "ON_ERROR_STOP=1", "-q", "-f", str(f), url(db)], capture_output=True, text=True)
         if r.returncode:
             raise RuntimeError(f"psql gagal pada {f}: {r.stderr[-800:]}")
 
@@ -124,10 +124,11 @@ def sql_file(db, *files):
 def satu(pendekatan, skala, ulangan):
     db = f"exp_{pendekatan}"
     os.environ["DATABASE_URL"] = url(db)
-    subprocess.run(["psql", url("postgres"), "-q", "-c", f"drop database if exists {db}", "-c", f"create database {db}"],
+    subprocess.run(["psql", "-q", "-c", f"drop database if exists {db}", "-c", f"create database {db}", url("postgres")],
                    check=True, capture_output=True)
     repo = ROOT.parent
-    sql_file(db, *( [repo / "sql/001_etl_schema.sql", repo / "sql/003_etl_fitur.sql"] if pendekatan == "etl" else [repo / "sql/002_elt_schema.sql"]))
+    sql_file(db, *( [repo / "sql/001_etl_schema.sql", repo / "sql/003_etl_fitur.sql", repo / "sql/004_etl_validasi_dim_date.sql"] if pendekatan == "etl"
+                  else [repo / "sql/002_elt_schema.sql", repo / "sql/elt/00_ddl_staging_mart_meta.sql", repo / "sql/elt/03_features.sql"]))
     from etl import config, load
     from etl import transform as T
     conn = load.connect()
@@ -139,6 +140,7 @@ def satu(pendekatan, skala, ulangan):
         load.load_weather(conn, w)
     else:
         from elt import load as eload
+        from elt import mart
         from elt import transform as et
         eload.load_weather_raw(conn, pd.read_pickle(DATA / "cuaca_elt.pkl"), config.ARCHIVE_URL)
         et.transform_cuaca(conn)
@@ -174,18 +176,18 @@ def satu(pendekatan, skala, ulangan):
             from elt import extract
             a = time.time(); trips, src = extract.extract_trips_raw(bulan); t["extract"] += time.time() - a
             a = time.time(); batch, n, _ = eload.load_trips_raw(conn, trips, bulan, src); conn.commit(); t["load"] += time.time() - a
-            a = time.time(); ringkas = et.transform_trips(conn, bulan, batch, lambda *x: None); conn.commit(); t["transform"] += time.time() - a
+            a = time.time(); ringkas = et.transform_trips(conn, bulan, batch, lambda *x: None); mart.proses_bulan(conn, bulan); conn.commit(); t["transform"] += time.time() - a
             r["mentah"] += ringkas["mentah"]; r["bersih"] += ringkas["bersih"]
     ujung = time.time() - tot0
     time.sleep(0.3)
     mem.stop = True
-    fakta_t = "public.fact_station_30min" if pendekatan == "etl" else "elt.fact_station_30min"
+    fakta_t = "public.fact_station_30min" if pendekatan == "etl" else "mart.fakta_fitur"
     with conn.cursor() as cur:
         cur.execute(f"select count(*), coalesce(sum(trips_keluar),0), coalesce(sum(trips_masuk),0), "
-                    f"md5(string_agg(station_id||waktu::text||trips_keluar||'/'||trips_masuk, ',' order by station_id, waktu)) from {fakta_t}")
+                    f"md5(string_agg(station_id||waktu::text||trips_keluar||'/'||trips_masuk||'/'||trips_member||'/'||trips_ebike||'/'||trips_outlier||'/'||jam_sibuk||'/'||kategori_waktu_kode, ',' order by station_id, waktu)) from {fakta_t}")
         n_fakta, s_k, s_m, md5 = cur.fetchone()
         cur.execute("select coalesce(sum(pg_total_relation_size(c.oid)),0) from pg_class c join pg_namespace n on n.oid=c.relnamespace "
-                    "where c.relkind='r' and n.nspname in ('public','raw_elt','elt')")
+                    "where c.relkind='r' and n.nspname in ('public','raw_elt','elt','staging','mart')")
         ukuran = cur.fetchone()[0]
     conn.close()
     return {"pendekatan": pendekatan, "skala": skala, "ulangan": ulangan, "baris_mentah": r["mentah"],

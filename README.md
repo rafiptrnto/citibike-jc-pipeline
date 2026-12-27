@@ -1,6 +1,6 @@
-# Pipeline ETL Citi Bike Jersey City
+# Pipeline ETL dan ELT Citi Bike Jersey City
 
-Tugas Big Data Minggu 10, Kelompok X: Herpratama Rafi Putranto (101032300076) dan Fandy Rifky Melani Saputra (101032300181).
+Tugas Besar Big Data Ganjil 2026/2027, Kelompok 14: Herpratama Rafi Putranto (101032300076) dan Fandy Rifky Melani Saputra (101032300181).
 
 Pipeline **ETL** (Extract → Transform → Load) yang berjalan otomatis di GitHub Actions. Data diambil dari tiga sumber, dibersihkan dan diolah di Python, lalu **hanya data yang sudah bersih** dimuat ke Supabase (PostgreSQL). Tidak ada input manual.
 
@@ -53,19 +53,38 @@ Semua job aman dijalankan ulang (upsert + snapshot yang sudah diproses dilewati)
 
 ## Pipeline ELT (Minggu 11)
 
-Pipeline **ELT** memakai sumber yang sama dengan ETL, tetapi dimuat mentah dulu lalu ditransformasi dengan SQL di database. Datanya ada di **project Supabase terpisah** (`citibike-elt`, secret GitHub `DATABASE_URL_ELT`) karena paket gratis dibatasi 500 MB per project. Rentang data ELT sama dengan ETL (1 Juli 2026 s.d. sekarang), dan kedua pipeline berjalan sendiri-sendiri.
+Pipeline **ELT** memakai sumber yang sama dengan ETL, tetapi dimuat mentah dulu lalu ditransformasi dengan SQL di database. Datanya ada di **project Supabase terpisah** (`citibike-elt`, secret GitHub `DATABASE_URL_ELT`) karena paket gratis dibatasi 500 MB per project. Rentang data ELT sama dengan ETL (1 Oktober 2026 s.d. sekarang), dan kedua pipeline berjalan sendiri-sendiri.
 
 | Bagian | Isi |
 |---|---|
 | `elt/extract.py` | Mengambil data apa adanya (trip, GBFS JC/HB, cuaca), semua nilai tetap teks |
-| `elt/load.py` | `COPY` ke schema `raw_elt` (append-only) + log `load_batch`; retensi raw/silver status GBFS 7 hari |
+| `elt/load.py` | `COPY` ke schema `raw_elt` (append-only) + log `load_batch`; retensi raw/silver status GBFS 2 hari |
 | `elt/transform.py` | Transformasi SQL di PostgreSQL: silver (`trips_clean`, `gbfs_status_clean`), gold (`dim_station`, `weather_hourly`, `fact_station_30min`) |
+| `elt/mart.py`, `sql/elt/*.sql` | Lapisan staging, mart, dan meta: imputasi, outlier, fitur, agregat, validasi, metadata load |
 | `elt/run_elt.py` | Integrasi E → L → T: `batch YYYYMM`, `stream`, `harian`, `backfill-stream FILE...` |
 | `elt/loop.py` | Loop tiap 10 menit di runner GitHub Actions (`elt-loop.yml`); `elt-run.yml` untuk batch bulanan manual |
 | `sql/002_elt_schema.sql` | Skema ELT (`raw_elt`, `elt`) |
 | `notebooks/backfill_streaming_elt_colab.ipynb` | Memuat snapshot streaming lama dari Drive ke ELT (sekali jalan) |
 
 Hasil verifikasi pada 29 Nov 2026: `elt.fact_station_30min` dan `public.fact_station_30min` (ETL) sama untuk Juli sampai Oktober, dan selisih November hanya satu slot waktu (108 baris) akibat celah pada sumber snapshot.
+
+## Machine learning dan dashboard pembanding
+
+`ml.yml` berjalan harian: melatih model yang sama dari kedua warehouse (`ml/latih_model.py`), menyimpan metrik ke `ml_hasil` dan prediksi trip 24 jam ke `ml_prediksi`, lalu mengisi `dash.banding` (`banding/kumpulkan.py`) untuk dashboard "ETL vs ELT". Eksperimen terkontrol ada di `eksperimen/` (workflow `eksperimen.yml`).
+
+## Dokumen
+
+[Arsitektur](docs/arsitektur.md), [ERD](docs/ERD.md), [kamus data](docs/kamus_data.md), [DDL](sql/ddl_etl.sql), [query analitik](sql/analytics_queries.sql).
+
+## Menyiapkan database dari kosong
+
+```bash
+psql "$DATABASE_URL" -f sql/001_etl_schema.sql -f sql/003_etl_fitur.sql -f sql/004_etl_validasi_dim_date.sql
+psql "$DATABASE_URL_ELT" -f sql/002_elt_schema.sql
+DATABASE_URL="$DATABASE_URL_ELT" python -m elt.mart --siapkan
+```
+
+Skema memakai role `anon` bawaan Supabase; pada PostgreSQL biasa jalankan dulu `create role anon nologin`. Matview dashboard dijelaskan di `sql/dashboard_views.md`.
 
 ## Menjalankan
 

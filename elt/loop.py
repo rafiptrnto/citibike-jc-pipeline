@@ -10,7 +10,7 @@ import argparse
 import datetime as dt
 import time
 
-from . import load, run_elt
+from . import load, mart, run_elt
 
 INTERVAL_DETIK = 600
 
@@ -33,10 +33,11 @@ def satu_putaran():
         except Exception as e:
             print(f"[elt-loop] stream gagal (tercatat di elt.run_log): {type(e).__name__}")
         if perlu_harian(conn, dt.datetime.now(dt.timezone.utc)):
-            for fn in (run_elt.elt_cuaca, run_elt.elt_trip_bulan_baru):
+            for fn in (run_elt.elt_cuaca, run_elt.elt_trip_bulan_baru, mart.harian):
                 try:
                     fn(conn)
                 except Exception as e:
+                    conn.rollback()
                     print(f"[elt-loop] {fn.__name__} gagal: {type(e).__name__}")
         # tiap 30 menit (setiap putaran ke-3): segarkan ringkasan dashboard; lewati jika putaran sudah lambat.
         # Looker memakai cache 15 menit, jadi refresh lebih sering tidak banyak gunanya dan membebani database gratis.

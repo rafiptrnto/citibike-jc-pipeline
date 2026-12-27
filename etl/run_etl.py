@@ -16,7 +16,7 @@ from datetime import date, timedelta
 
 import pandas as pd
 
-from . import config, extract, load, quality, transform as T
+from . import config, extract, load, quality, transform as T, validate
 
 
 def _jalankan(conn, job, fungsi):
@@ -108,8 +108,12 @@ def job_trips(conn, ulang=()):
         else:
             cuaca["hour_ts"] = pd.to_datetime(cuaca["hour_ts"])
         fakta = T.tambah_fitur(T.tambah_kalender(T.gabung_cuaca(fakta, cuaca)))
+        stasiun = set(dim["station_id"]) | set(dim_baru["station_id"])     # validasi sebelum dan sesudah transform
+        v_sebelum = validate.validasi_trips(raw, bulan, stasiun)
+        v_sesudah = validate.validasi_trips(bersih, bulan, stasiun, float(validate._durasi_menit(raw).median()))
         load.load_dim_historical(conn, dim_baru)                          # L
         n = load.load_fact_trips(conn, fakta)
+        validate.simpan(conn, bulan, v_sebelum, v_sesudah, validate.profil_missing(raw, bersih))
         load.catat_batch(conn, extract.nama_file_trip(bulan), bulan, ringkas, n)
         conn.commit()
         dim = load.baca_dim(conn)
@@ -182,7 +186,10 @@ def job_perkaya(conn, ukuran=200_000):
         d = load.query_df(conn, """
             select station_id, waktu, tanggal, jam, hari, akhir_pekan, suhu_c, hujan_mm, angin_kmh,
                    trips_keluar, trips_masuk, sepeda_tersedia
-            from public.fact_station_30min where kategori_waktu is null order by waktu limit %s""", (ukuran,))
+            from public.fact_station_30min f where kategori_waktu is null
+               or (rasio_isi is null and sepeda_tersedia is not null and exists (
+                   select 1 from public.dim_station d where d.station_id = f.station_id and d.capacity > 0))
+            order by waktu limit %s""", (ukuran,))
         if d.empty:
             break
         d["waktu"] = pd.to_datetime(d["waktu"])

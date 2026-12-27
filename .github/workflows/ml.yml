@@ -1,8 +1,10 @@
-name: Machine learning (ETL vs ELT)
+name: Machine learning dan dashboard pembanding (ETL vs ELT)
 
 # Melatih model yang sama dari warehouse ETL dan ELT, menyimpan metrik ke tabel ml_hasil di masing-masing database.
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "25 7 * * *"     # harian, setelah job cuaca 06.00 UTC
 
 permissions:
   contents: read
@@ -26,3 +28,8 @@ jobs:
         run: python -m ml.latih_model --sumber elt
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL_ELT }}
+      - name: Perbarui tabel dashboard pembanding
+        run: python -m banding.kumpulkan
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_URL_ELT: ${{ secrets.DATABASE_URL_ELT }}

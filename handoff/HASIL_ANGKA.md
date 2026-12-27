@@ -27,5 +27,7 @@ Waktu ETL hampir konstan antar skala (14,7 -> 15,5 s) karena beban dominan = ups
 | Ukuran DB | 271 MB | 235 MB |
 Kegagalan ETL berkaitan dengan kekurangan sumber daya DB gratis (diperbaiki 18-22 Des). Sejak 22 Des: 0 gagal.
 
+> KOREKSI 27 Des 2026: "Waktu per snapshot" ETL 0,6 s TIDAK VALID. Kolom `selesai` memakai `now()` (awal transaksi), jadi hanya mengukur tahap extract. Pakai kolom `durasi_detik` yang diukur sejak perbaikan. Angka eksperimen terkontrol juga akan diganti karena transform ELT kini lengkap.
+
 ## Kesimpulan sementara (untuk dashboard/laporan)
 Batch besar: ELT lebih cepat dan lebih hemat memori total, tetapi menyimpan raw (penyimpanan ~2x). Streaming kecil: ETL lebih cepat per snapshot, tetapi pada DB gratis lebih rentan timeout. Hasil data identik. Rekomendasi bergantung beban kerja.

@@ -63,8 +63,8 @@ def load_trips_raw(conn, df, bulan, source_file):
         return ada[0], ada[1], True
     batch_id = buat_batch(conn, "trips", source_file, bulan, len(df))
     from .extract import KOLOM_TRIPS
-    rows = ((batch_id, i + 1, *r) for i, r in enumerate(df[KOLOM_TRIPS].itertuples(index=False, name=None)))
-    _copy(conn, "trips", ["batch_id", "row_no"] + KOLOM_TRIPS, rows)
+    rows = ((batch_id, i + 1, source_file, *r) for i, r in enumerate(df[KOLOM_TRIPS].itertuples(index=False, name=None)))
+    _copy(conn, "trips", ["batch_id", "row_no", "_source_file"] + KOLOM_TRIPS, rows)
     return batch_id, _selesai(conn, batch_id, "trips"), False
 
 
@@ -74,12 +74,12 @@ def load_gbfs_raw(conn, info_records, status_records, snapshot_time, feeds):
     b_info = n_info = None
     if info_records is not None:
         b_info = buat_batch(conn, "gbfs_station_information", feeds.get("station_information"), None, len(info_records))
-        _copy(conn, "gbfs_station_information", ["batch_id", "row_no", "payload"],
-              ((b_info, i + 1, json.dumps(s, ensure_ascii=False)) for i, s in enumerate(info_records)))
+        _copy(conn, "gbfs_station_information", ["batch_id", "row_no", "_source_file", "payload"],
+              ((b_info, i + 1, feeds.get("station_information"), json.dumps(s, ensure_ascii=False)) for i, s in enumerate(info_records)))
         n_info = _selesai(conn, b_info, "gbfs_station_information")
     b_st = buat_batch(conn, "gbfs_station_status", feeds.get("station_status"), None, len(status_records))
-    _copy(conn, "gbfs_station_status", ["batch_id", "row_no", "snapshot_time", "payload"],
-          ((b_st, i + 1, snapshot_time, json.dumps(s, ensure_ascii=False)) for i, s in enumerate(status_records)))
+    _copy(conn, "gbfs_station_status", ["batch_id", "row_no", "_source_file", "snapshot_time", "payload"],
+          ((b_st, i + 1, feeds.get("station_status"), snapshot_time, json.dumps(s, ensure_ascii=False)) for i, s in enumerate(status_records)))
     n_st = _selesai(conn, b_st, "gbfs_station_status")
     return (b_info, n_info), (b_st, n_st)
 
@@ -96,8 +96,8 @@ def info_sudah_dimuat(conn, jam=24):
 def load_weather_raw(conn, df, sumber_url):
     batch_id = buat_batch(conn, "weather", sumber_url, None, len(df))
     kol = ["hour_ts", "temperature_2m", "precipitation", "wind_speed_10m", "sumber_api"]
-    rows = ((batch_id, i + 1, *r) for i, r in enumerate(df[kol].itertuples(index=False, name=None)))
-    _copy(conn, "weather", ["batch_id", "row_no"] + kol, rows)
+    rows = ((batch_id, i + 1, sumber_url, *r) for i, r in enumerate(df[kol].itertuples(index=False, name=None)))
+    _copy(conn, "weather", ["batch_id", "row_no", "_source_file"] + kol, rows)
     return batch_id, _selesai(conn, batch_id, "weather")
 
 

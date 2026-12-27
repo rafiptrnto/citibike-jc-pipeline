@@ -1,0 +1,51 @@
+name: Lengkapi data dan skema (panduan tugas besar)
+
+# Sekali jalan, manual, aman diulang. Menambah tabel/kolom baru, lalu melengkapi data lama:
+#   ETL: dim_date, tabel validasi, fitur trip November, rasio_isi Oktober
+#   ELT: staging/mart/meta, kolom audit raw, koreksi cuaca pada fakta
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: lengkapi-data
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  etl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - name: Skema tambahan
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f sql/004_etl_validasi_dim_date.sql
+      - name: Proses ulang trip Oktober dan November (fitur dan validasi sebelum-sesudah)
+        run: python -m etl.run_etl trips-ulang 202610 202611
+      - name: Isi rasio_isi yang kosong
+        run: python -m etl.run_etl perkaya
+      - name: Uji kualitas
+        run: python -m etl.run_etl quality
+  elt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL_ELT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Skema staging/mart/meta, koreksi cuaca, dan validasi
+        run: python -m elt.mart --siapkan --hari-cuaca 60

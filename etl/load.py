@@ -179,9 +179,10 @@ def catat_batch(conn, file_name, bulan, ringkasan, baris_load):
 def catat_log(conn, job, mulai, status, extract=None, transform=None, load=None, pesan=None):
     with conn.cursor() as cur:
         cur.execute("""insert into public.etl_log_run
-                       (job, mulai, selesai, status, baris_extract, baris_transform, baris_load, pesan, github_run_id)
-                       values (%s, %s, now(), %s, %s, %s, %s, %s, %s)""",
-                    (job, mulai, status, extract, transform, load, (pesan or "")[:2000], config.GITHUB_RUN_ID))
+                       (job, mulai, selesai, status, baris_extract, baris_transform, baris_load, pesan, github_run_id, durasi_detik)
+                       values (%s, %s, clock_timestamp(), %s, %s, %s, %s, %s, %s, %s)""",
+                    (job, mulai, status, extract, transform, load, (pesan or "")[:2000], config.GITHUB_RUN_ID,
+                     (sekarang() - mulai).total_seconds()))
 
 
 def sekarang():

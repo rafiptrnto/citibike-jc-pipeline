@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 import pandas as pd
 
 from etl import config
-from . import extract, load, transform
+from . import extract, load, mart, transform
 
 
 def _say(msg):
@@ -33,8 +33,9 @@ def _hash_raw(conn, batch_id):
 def _catat(conn, job, mulai, status, ext=None, ld=None, tr=None, pesan=None):
     with conn.cursor() as cur:
         cur.execute("""insert into elt.run_log (job, mulai, selesai, status, baris_extract, baris_load,
-                       baris_transform, pesan, github_run_id) values (%s,%s,now(),%s,%s,%s,%s,%s,%s)""",
-                    (job, mulai, status, ext, ld, tr, pesan, config.GITHUB_RUN_ID))
+                       baris_transform, pesan, github_run_id, durasi_detik) values (%s,%s,clock_timestamp(),%s,%s,%s,%s,%s,%s,%s)""",
+                    (job, mulai, status, ext, ld, tr, pesan, config.GITHUB_RUN_ID,
+                     (datetime.now(timezone.utc) - mulai).total_seconds()))
 
 
 def elt_batch(conn, bulan, say=_say):
@@ -273,6 +274,7 @@ if __name__ == "__main__":
         elif perintah == "harian":
             elt_cuaca(conn)
             elt_trip_bulan_baru(conn)
+            mart.harian(conn)
         else:
             sys.exit(f"Perintah tidak dikenal: {perintah}")
     finally:

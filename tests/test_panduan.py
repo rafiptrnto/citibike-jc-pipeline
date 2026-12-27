@@ -66,3 +66,17 @@ def test_cpu_dari_stat_nama_proses_berspasi():
     #        pid (nama)                 S ppid pgrp sess tty tpgid flags minflt cminflt majflt cmajflt utime stime cutime cstime
     teks = "42 (postgres: a b) c) S 7 1 1 0 -1 0 0 0 0 0 150 50 300 100 20 0"
     assert _cpu_dari_stat(teks, False) == 2.0 and _cpu_dari_stat(teks, True) == 6.0
+
+
+def test_kelengkapan_dan_validasi_pembanding():
+    from banding import kumpulkan as B
+    k = B.Kumpulan()
+    def q(n):
+        return lambda s: pd.DataFrame({"tanggal": pd.to_datetime(["2026-10-23", "2026-10-25"]).date, "n": n})   # 24 Okt hilang = 0%
+    B.dari_kelengkapan(k, q([48, 24]), q([48, 48]))
+    harian = [b["nilai"] for b in k.baris if b["bagian"] == "kelengkapan" and b["pipeline"] == "ETL"]
+    assert harian == [100.0, 0.0, 50.0]
+    putusan = next(b for b in k.baris if b["bagian"] == "keputusan")
+    assert putusan["nilai_etl"] == 50.0 and round(putusan["nilai_elt"], 1) == 66.7 and putusan["pemenang"] == "ELT"
+    assert B.status(0, 0) == "PASS" and B.status(3, 0) == "FAIL (ETL)" and B.status(1, 2) == "FAIL (ETL dan ELT)"
+    assert B.status(float("nan"), 0) == "Belum ada data"

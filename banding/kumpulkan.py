@@ -15,6 +15,8 @@ import psycopg2
 RINGKASAN = Path(__file__).resolve().parent.parent / "eksperimen" / "hasil" / "ringkasan.csv"
 SERI = 0.02          # selisih relatif sampai 2 persen dianggap seri
 HARI = 7
+MULAI_STATUS = "2026-10-23"      # hari penuh pertama data status slot rutin
+SLOT_PER_HARI = 48
 # baris kode untuk menambah fitur jam_sibuk. ETL: config 1, transform 4, load 3, DDL 1. ELT: satu ekspresi di 03_features.sql.
 KODE_PER_FITUR = {"ETL": 9, "ELT": 1}
 KOLOM = ["bagian", "kelompok", "metrik", "satuan", "pipeline", "dimensi", "urutan", "tanggal", "nilai", "nilai_etl",
@@ -70,11 +72,12 @@ def dari_eksperimen(k, df):
         # throughput = baris / waktu total, jadi tidak ikut dihitung sebagai kemenangan terpisah
         k.pasangan("sd_throughput", "Sumber daya", "Throughput", "baris/detik", *g("throughput_baris_per_detik_rata"), kecil=False, urutan=4,
                    catatan=sumber, putuskan=False)
+    skala = lambda r: f"{round(r['baris_bersih_rata'] / 1000)} ribu ({int(r['skala'] * 100)}%)"
     for _, r in df.iterrows():
-        k.tambah(bagian="skala_ram", metrik="RAM total", satuan="MB", pipeline=r["pendekatan"].upper(), dimensi=f"{int(r['skala'] * 100)}%",
+        k.tambah(bagian="skala_ram", metrik="RAM total", satuan="MB", pipeline=r["pendekatan"].upper(), dimensi=skala(r),
                  urutan=r["baris_bersih_rata"], nilai=r["memori_puncak_total_mb_rata"])
         k.tambah(bagian="skala", metrik="Waktu total", satuan="detik", pipeline=r["pendekatan"].upper(),
-                 dimensi=f"{int(r['skala'] * 100)}%", urutan=r["baris_bersih_rata"], nilai=r["detik_total_rata"],
+                 dimensi=skala(r), urutan=r["baris_bersih_rata"], nilai=r["detik_total_rata"],
                  catatan=f"simpangan baku {r['detik_total_std']} detik")
 
 
@@ -128,6 +131,77 @@ def dari_kualitas(k, q_etl, q_elt):
     k.pasangan("hasil", "Kualitas data", "Slot kosong", "%", _angka(x["kosong"]), _angka(y["kosong"]), urutan=13, catatan="Kesamaan hasil", putuskan=False)
 
 
+# (kategori, aturan, kunci ETL, aturan ELT). Kunci ETL: v: = etl_validasi (trip mentah dan bersih), q: = etl_quality_check (warehouse).
+ATURAN_BERSAMA = [
+    ("Uniqueness", "Satu baris per stasiun per slot", ["q:tidak_ada_duplikat_kunci"], "kunci_fakta_unik"),
+    ("Uniqueness", "ride_id unik", ["v:ride_id_unik"], "ride_id_unik"),
+    ("Null", "Kolom kalender fakta terisi", ["q:kalender_terisi"], "kolom_wajib_terisi"),
+    ("Range", "Durasi trip 1 menit sampai 24 jam", ["v:durasi_wajar"], "durasi_trip_wajar"),
+    ("Range", "Jumlah, jam, dan cuaca dalam rentang", ["q:nilai_tidak_negatif", "q:suhu_dalam_rentang", "q:jam_hari_dalam_rentang"], "nilai_dalam_rentang"),
+    ("Datatype", "Tipe kolom sesuai rancangan", ["q:tipe_data_konsisten"], "tipe_kolom_sesuai"),
+    ("Referential integrity", "Setiap fakta punya stasiun", ["q:fakta_punya_stasiun"], "fakta_punya_stasiun"),
+    ("Distribusi", "Median durasi berubah paling banyak 5%", ["v:median_durasi_stabil"], "median_durasi_stabil"),
+]
+SQL_KAPASITAS = """select count(*) n from {0}.fact_station_30min f join {0}.dim_station d using (station_id)
+                   where f.sepeda_tersedia > d.capacity and d.capacity > 0"""
+SQL_LENGKAP = """select tanggal, count(distinct waktu) n from {}.fact_station_30min where n_snapshot is not null
+                 and tanggal >= '{}' and tanggal < (now() at time zone 'America/New_York')::date group by 1 order by 1"""
+
+
+def status(etl, elt):
+    if pd.isna(etl) or pd.isna(elt):
+        return "Belum ada data"
+    gagal = [p for p, n in (("ETL", etl), ("ELT", elt)) if n > 0]
+    return "FAIL (" + " dan ".join(gagal) + ")" if gagal else "PASS"
+
+
+def dari_validasi(k, q_etl, q_elt):
+    """Aturan yang diperiksa di kedua pipeline, berisi jumlah pelanggaran. nilai = pelanggaran pada data mentah (bila diukur)."""
+    v = q_etl("""select tahap, aturan, sum(pelanggaran) n from (select distinct on (bulan, tahap, aturan) * from public.etl_validasi
+                 order by bulan, tahap, aturan, dicek_pada desc) x group by 1, 2""")
+    q = q_etl("select distinct on (nama_cek) nama_cek, nilai from public.etl_quality_check order by nama_cek, dicek_pada desc")
+    e = q_elt("select aturan, pelanggaran from meta.validasi where dicek_pada = (select max(dicek_pada) from meta.validasi)")
+    etl = {"v:" + r.aturan: float(r.n) for r in v[v["tahap"] == "sesudah"].itertuples()}
+    etl.update({"q:" + r.nama_cek: float(r.nilai) for r in q.itertuples()})
+    mentah = {"v:" + r.aturan: float(r.n) for r in v[v["tahap"] == "sebelum"].itertuples()}
+    elt = {r.aturan: float(r.pelanggaran) for r in e.itertuples()}
+    for i, (kat, nama, kunci, aturan) in enumerate(ATURAN_BERSAMA, 1):
+        a = sum(etl.get(x, float("nan")) for x in kunci)
+        b = elt.get(aturan, float("nan"))
+        k.tambah(bagian="validasi", kelompok=kat, metrik=nama, satuan="pelanggaran", urutan=i, nilai=mentah.get(kunci[0]),
+                 nilai_etl=a, nilai_elt=b, pemenang=status(a, b))
+    a, b = (float(f(SQL_KAPASITAS.format(s))["n"][0]) for f, s in ((q_etl, "public"), (q_elt, "elt")))
+    k.tambah(bagian="validasi", kelompok="Range", metrik="Sepeda tidak melebihi kapasitas stasiun", satuan="pelanggaran",
+             urutan=len(ATURAN_BERSAMA) + 1, nilai_etl=a, nilai_elt=b, pemenang=status(a, b),
+             catatan="Berasal dari laporan sumber GBFS, bukan dari pipeline; dibiarkan dan ditandai")
+
+
+def dari_tahap_baris(k, q_etl, q_elt):
+    a = q_etl("""select sum(baris_mentah) mentah, sum(baris_bersih) bersih from public.etl_batch_loaded
+                 where bulan >= (select to_char(min(tanggal), 'YYYYMM') from public.fact_station_30min)""").iloc[0]
+    b = q_elt("select (select count(*) from raw_elt.trips) mentah, (select count(*) from staging.trips) bersih").iloc[0]
+    s = "select sum(trips_keluar) trip, count(*) baris from {}.fact_station_30min"
+    x, y = q_etl(s.format("public")).iloc[0], q_elt(s.format("elt")).iloc[0]
+    for i, (nama, m, n) in enumerate((("1. Trip mentah (extract)", a["mentah"], b["mentah"]), ("2. Trip bersih (transform)", a["bersih"], b["bersih"]),
+                                      ("3. Trip terhitung di tabel fakta", x["trip"], y["trip"]), ("4. Baris tabel fakta (stasiun x slot)", x["baris"], y["baris"])), 1):
+        k.tambah(bagian="baris", kelompok="Baris per tahap", metrik=nama, satuan="baris", urutan=i, nilai_etl=float(m), nilai_elt=float(n))
+
+
+def dari_kelengkapan(k, q_etl, q_elt):
+    """Persentase slot 30 menit yang punya snapshot. Seluruh periode status rutin, supaya rentang tidak dipilih-pilih."""
+    rata = []
+    for p, f, s in (("ETL", q_etl, "public"), ("ELT", q_elt, "elt")):
+        d = f(SQL_LENGKAP.format(s, MULAI_STATUS))
+        n = {str(r.tanggal)[:10]: int(r.n) for r in d.itertuples()}
+        hari = pd.date_range(MULAI_STATUS, max(n)) if n else []
+        for h in hari:
+            k.tambah(bagian="kelengkapan", metrik="Slot dengan snapshot", satuan="%", pipeline=p, tanggal=h.date(),
+                     nilai=100.0 * n.get(str(h.date()), 0) / SLOT_PER_HARI)
+        rata.append(100.0 * sum(n.values()) / (SLOT_PER_HARI * len(hari)) if len(hari) else None)
+    k.pasangan("kelengkapan_total", "Keandalan", "Kelengkapan snapshot", "%", *rata, kecil=False, urutan=5.5,
+               catatan=f"Slot 30 menit yang terisi sejak {MULAI_STATUS}")
+
+
 def simpulkan(k):
     """Satu baris rekomendasi yang disusun dari baris keputusan."""
     d = pd.DataFrame([b for b in k.baris if b["bagian"] == "keputusan"])
@@ -145,6 +219,9 @@ def kumpulkan(q_etl, q_elt):
     dari_produksi(k, q_etl, q_elt)
     dari_ml(k, q_etl, q_elt)
     dari_kualitas(k, q_etl, q_elt)
+    dari_validasi(k, q_etl, q_elt)
+    dari_tahap_baris(k, q_etl, q_elt)
+    dari_kelengkapan(k, q_etl, q_elt)
     k.pasangan("kode", "Kemudahan perubahan", "Baris kode per fitur baru", "baris", KODE_PER_FITUR["ETL"], KODE_PER_FITUR["ELT"], urutan=14,
                catatan="Dihitung dari fitur jam_sibuk di repo")
     simpulkan(k)

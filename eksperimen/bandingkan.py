@@ -6,7 +6,8 @@ Ulangan     : 3 kali per kombinasi; hasil dilaporkan sebagai rata-rata dan simpa
 Tahap       : ETL  = Extract (baca file) -> Transform (Python/pandas) -> Load (upsert ke fakta)
               ELT  = Extract (baca file) -> Load (COPY ke raw) -> Transform (SQL di database)
 Metrik      : waktu per tahap, waktu end-to-end, memori puncak (proses Python + server PostgreSQL, PSS),
-              ukuran penyimpanan, kualitas (baris bersih/dibuang), kesamaan hasil (checksum tabel fakta).
+              CPU (detik, Python + PostgreSQL), tulis disk PostgreSQL, lalu lintas jaringan Python-database (loopback),
+              throughput, ukuran penyimpanan, kualitas (baris bersih/dibuang), kesamaan hasil (checksum tabel fakta).
 Cuaca dan dimensi stasiun disiapkan sama untuk keduanya dan tidak ikut diukur.
 
   python -m eksperimen.bandingkan --siapkan      # unduh trip + cuaca sekali
@@ -56,16 +57,61 @@ def _pids_pg():
     return out
 
 
+# ------------------------------------------------------------------ CPU, disk, dan jaringan (dibaca dari /proc)
+def _cpu_dari_stat(teks, dengan_anak):
+    """Detik CPU dari isi /proc/PID/stat. dengan_anak: tambahkan proses anak yang sudah selesai (cutime, cstime)."""
+    k = teks.rsplit(")", 1)[1].split()                 # nama proses bisa memuat spasi, jadi dipotong setelah ')'
+    tik = int(k[11]) + int(k[12]) + (int(k[13]) + int(k[14]) if dengan_anak else 0)
+    return tik / os.sysconf("SC_CLK_TCK") if hasattr(os, "sysconf") else tik / 100
+
+
+def _cpu_pg():
+    total, pids = 0.0, set(_pids_pg())
+    for p in pids:
+        try:
+            teks = open(f"/proc/{p}/stat").read()
+            induk = int(teks.rsplit(")", 1)[1].split()[1])
+            total += _cpu_dari_stat(teks, dengan_anak=induk not in pids)       # hanya postmaster yang menampung anak
+        except OSError:
+            pass
+    return total
+
+
+def _tulis_disk_pg():
+    total = 0
+    for p in _pids_pg():
+        try:
+            for b in open(f"/proc/{p}/io"):
+                if b.startswith("write_bytes:"):
+                    total += int(b.split()[1])
+        except OSError:
+            pass
+    return total / 1e6
+
+
+def _jaringan_lo():
+    """MB yang lewat loopback; di eksperimen ini hanya komunikasi Python dengan PostgreSQL."""
+    try:
+        for b in open("/proc/net/dev"):
+            if b.strip().startswith("lo:"):
+                return int(b.split(":")[1].split()[0]) / 1e6
+    except OSError:
+        pass
+    return 0.0
+
+
 class Pemantau(threading.Thread):
     """Mengambil sampel memori tiap 0,1 detik; menyimpan puncak Python, puncak PostgreSQL, dan puncak gabungan."""
     def __init__(self):
         super().__init__(daemon=True)
         self.stop, self.py, self.pg, self.total = False, 0.0, 0.0, 0.0
+        self.cpu_sendiri = 0.0          # CPU milik pemantau, dikurangkan dari CPU Python
 
     def run(self):
         while not self.stop:
             p, g = _pss_mb(os.getpid()), sum(_pss_mb(x) for x in _pids_pg())
             self.py, self.pg, self.total = max(self.py, p), max(self.pg, g), max(self.total, p + g)
+            self.cpu_sendiri = time.thread_time()
             time.sleep(0.1)
 
 
@@ -157,6 +203,7 @@ def satu(pendekatan, skala, ulangan):
     mem.start()
     t = {"extract": 0.0, "transform": 0.0, "load": 0.0}
     r = {"mentah": 0, "bersih": 0}
+    cpu_py0, cpu_pg0, disk0, net0 = time.process_time(), _cpu_pg(), _tulis_disk_pg(), _jaringan_lo()
     tot0 = time.time()
     for bulan in BULAN:
         os.environ["DEMO_TRIP_FILE"] = str(DATA / f"JC-{bulan}-{int(skala * 100)}.csv")
@@ -186,6 +233,8 @@ def satu(pendekatan, skala, ulangan):
             a = time.time(); ringkas = et.transform_trips(conn, bulan, batch, lambda *x: None); mart.proses_bulan(conn, bulan); conn.commit(); t["transform"] += time.time() - a
             r["mentah"] += ringkas["mentah"]; r["bersih"] += ringkas["bersih"]
     ujung = time.time() - tot0
+    cpu_py = time.process_time() - cpu_py0 - mem.cpu_sendiri
+    cpu_pg, disk, net = _cpu_pg() - cpu_pg0, _tulis_disk_pg() - disk0, _jaringan_lo() - net0
     time.sleep(0.3)
     mem.stop = True
     fakta_t = "public.fact_station_30min" if pendekatan == "etl" else "mart.fakta_fitur"
@@ -203,7 +252,10 @@ def satu(pendekatan, skala, ulangan):
             "detik_extract": round(t["extract"], 2), "detik_transform": round(t["transform"], 2),
             "detik_load": round(t["load"], 2), "detik_total": round(ujung, 2),
             "memori_puncak_python_mb": round(mem.py, 1), "memori_puncak_postgres_mb": round(mem.pg, 1),
-            "memori_puncak_total_mb": round(mem.total, 1), "ukuran_mb": round(float(ukuran) / 1e6, 1)}
+            "memori_puncak_total_mb": round(mem.total, 1), "ukuran_mb": round(float(ukuran) / 1e6, 1),
+            "cpu_python_detik": round(cpu_py, 2), "cpu_postgres_detik": round(cpu_pg, 2), "cpu_total_detik": round(cpu_py + cpu_pg, 2),
+            "cpu_rata_persen": round(100 * (cpu_py + cpu_pg) / ujung, 1), "disk_tulis_mb": round(disk, 1),
+            "jaringan_mb": round(net, 1), "throughput_baris_per_detik": round(r["bersih"] / ujung, 1)}
 
 
 def semua():
@@ -226,14 +278,15 @@ def semua():
     df = pd.DataFrame(baris)
     df.to_csv(HASIL / "mentah.csv", index=False)
     kunci = ["pendekatan", "skala"]
-    angka = [c for c in df.columns if c.startswith(("detik", "memori", "ukuran")) or c in ("baris_fakta", "baris_bersih", "dibuang")]
+    angka = [c for c in df.columns if c.startswith(("detik", "memori", "ukuran", "cpu", "disk", "jaringan", "throughput")) or c in ("baris_fakta", "baris_bersih", "dibuang")]
     rata, std = df.groupby(kunci)[angka].mean().round(2), df.groupby(kunci)[angka].std().round(2)
     ringkas = rata.join(std, lsuffix="_rata", rsuffix="_std").reset_index()
     ringkas.to_csv(HASIL / "ringkasan.csv", index=False)
     sama = df.groupby(["skala", "ulangan"])["checksum"].nunique().eq(1)
     json.dump({"hasil_fakta_identik": bool(sama.all()), "jumlah_perbandingan": int(len(sama)),
                "cpu": os.cpu_count()}, open(HASIL / "kesamaan.json", "w"))
-    print(ringkas.to_string())
+    print("=== ringkasan.csv")
+    print(ringkas.to_csv(index=False))
     print("Hasil fakta ETL = ELT pada semua skala/ulangan:", bool(sama.all()))
 
 

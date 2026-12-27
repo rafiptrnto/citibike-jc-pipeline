@@ -59,3 +59,10 @@ def test_pemenang():
     from banding.kumpulkan import pemenang
     assert pemenang(15.0, 7.0) == "ELT" and pemenang(0.6, 7.0) == "ETL" and pemenang(0.505, 0.502) == "Seri"
     assert pemenang(99.0, 90.0, kecil_lebih_baik=False) == "ETL" and pemenang(None, 1.0) == "Belum ada data"
+
+
+def test_cpu_dari_stat_nama_proses_berspasi():
+    from eksperimen.bandingkan import _cpu_dari_stat
+    #        pid (nama)                 S ppid pgrp sess tty tpgid flags minflt cminflt majflt cmajflt utime stime cutime cstime
+    teks = "42 (postgres: a b) c) S 7 1 1 0 -1 0 0 0 0 0 150 50 300 100 20 0"
+    assert _cpu_dari_stat(teks, False) == 2.0 and _cpu_dari_stat(teks, True) == 6.0

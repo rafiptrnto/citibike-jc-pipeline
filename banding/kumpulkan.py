@@ -58,7 +58,21 @@ def dari_eksperimen(k, df):
     k.pasangan("eksperimen", "Penyimpanan", "Ukuran tabel", "MB", *g("ukuran_mb_rata"), urutan=3, catatan=sumber)
     for i, t in enumerate(("extract", "transform", "load")):
         k.pasangan("tahap", "Batch besar", t.capitalize(), "detik", *g(f"detik_{t}_rata"), urutan=i, catatan=sumber, putuskan=False)
+    if "cpu_total_detik_rata" in df.columns:
+        for i, (kol, nama) in enumerate((("memori_puncak_python_mb_rata", "RAM Python"), ("memori_puncak_postgres_mb_rata", "RAM PostgreSQL"),
+                                         ("memori_puncak_total_mb_rata", "RAM total"))):
+            k.pasangan("sd_ram", "Sumber daya", nama, "MB", *g(kol), urutan=i, catatan=sumber, putuskan=False)
+        for i, (kol, nama) in enumerate((("cpu_python_detik_rata", "CPU Python"), ("cpu_postgres_detik_rata", "CPU PostgreSQL"))):
+            k.pasangan("sd_cpu", "Sumber daya", nama, "detik", *g(kol), urutan=i, catatan=sumber, putuskan=False)
+        k.pasangan("sd_cpu", "Sumber daya", "CPU total", "detik", *g("cpu_total_detik_rata"), urutan=2, catatan=sumber)
+        k.pasangan("sd_io", "Sumber daya", "Tulis disk", "MB", *g("disk_tulis_mb_rata"), urutan=3, catatan=sumber)
+        k.pasangan("sd_io", "Sumber daya", "Jaringan Python-database", "MB", *g("jaringan_mb_rata"), urutan=3.5, catatan=sumber)
+        # throughput = baris / waktu total, jadi tidak ikut dihitung sebagai kemenangan terpisah
+        k.pasangan("sd_throughput", "Sumber daya", "Throughput", "baris/detik", *g("throughput_baris_per_detik_rata"), kecil=False, urutan=4,
+                   catatan=sumber, putuskan=False)
     for _, r in df.iterrows():
+        k.tambah(bagian="skala_ram", metrik="RAM total", satuan="MB", pipeline=r["pendekatan"].upper(), dimensi=f"{int(r['skala'] * 100)}%",
+                 urutan=r["baris_bersih_rata"], nilai=r["memori_puncak_total_mb_rata"])
         k.tambah(bagian="skala", metrik="Waktu total", satuan="detik", pipeline=r["pendekatan"].upper(),
                  dimensi=f"{int(r['skala'] * 100)}%", urutan=r["baris_bersih_rata"], nilai=r["detik_total_rata"],
                  catatan=f"simpangan baku {r['detik_total_std']} detik")

@@ -1,12 +1,16 @@
 name: Demo data baru (presentasi)
 
-# Dijalankan manual dari tab Actions saat demo. Memasukkan file dummy (demo/data) lewat jalur ETL dan ELT
-# yang sama dengan pipeline asli. Pilih aksi "bersihkan" setelah demo selesai.
+# Upload satu file .csv ke demo/data/ -> data dummy dimuat lewat jalur ETL dan ELT, dashboard di-refresh.
+# Hapus file itu dari demo/data/      -> data dummy dibersihkan dari kedua warehouse.
+# Bisa juga dijalankan manual dari tab Actions.
 on:
+  push:
+    branches: [main]
+    paths: ["demo/data/*.csv"]
   workflow_dispatch:
     inputs:
       aksi:
-        description: "dry-run = uji tanpa database; muat = masukkan data dummy; bersihkan = hapus data dummy"
+        description: "dry-run = uji tanpa database; muat = masukkan file di demo/data; bersihkan = hapus data dummy"
         type: choice
         options: [dry-run, muat, bersihkan]
         default: dry-run
@@ -14,37 +18,45 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: demo-data
+  cancel-in-progress: false
+
 jobs:
   demo:
+    name: ${{ matrix.jalur }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        jalur: [etl, elt]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt
-      - name: Dry-run (tanpa database)
-        if: inputs.aksi == 'dry-run'
+      - run: pip install -q -r requirements.txt
+      - name: Tentukan aksi
+        id: tentukan
+        env:
+          AKSI: ${{ inputs.aksi }}
+        run: |
+          if [ -z "$AKSI" ]; then
+            if ls demo/data/*.csv >/dev/null 2>&1; then AKSI=muat; else AKSI=bersihkan; fi
+          fi
+          echo "aksi=$AKSI" | tee -a "$GITHUB_OUTPUT"
+      - name: Uji tanpa database
+        if: steps.tentukan.outputs.aksi == 'dry-run'
         run: python -m demo.jalankan_demo --dry-run
-      - name: Muat data dummy ke ETL
-        if: inputs.aksi == 'muat'
-        run: python -m demo.jalankan_demo --etl
+      - name: Jalankan pipeline pada file dummy
+        if: steps.tentukan.outputs.aksi == 'muat'
+        run: python -m demo.jalankan_demo --${{ matrix.jalur }}
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-      - name: Muat data dummy ke ELT
-        if: inputs.aksi == 'muat'
-        run: python -m demo.jalankan_demo --elt
+          DATABASE_URL: ${{ matrix.jalur == 'etl' && secrets.DATABASE_URL || secrets.DATABASE_URL_ELT }}
+      - name: Bersihkan data dummy
+        if: steps.tentukan.outputs.aksi == 'bersihkan'
+        run: python -m demo.bersihkan_demo --${{ matrix.jalur }}
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL_ELT }}
-      - name: Bersihkan data dummy dari ETL
-        if: inputs.aksi == 'bersihkan'
-        run: python -m demo.bersihkan_demo --etl
-        env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-      - name: Bersihkan data dummy dari ELT
-        if: inputs.aksi == 'bersihkan'
-        run: python -m demo.bersihkan_demo --elt
-        env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL_ELT }}
+          DATABASE_URL: ${{ matrix.jalur == 'etl' && secrets.DATABASE_URL || secrets.DATABASE_URL_ELT }}

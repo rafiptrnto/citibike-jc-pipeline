@@ -1,10 +1,11 @@
-"""Demo presentasi: memasukkan file trip dummy lewat jalur ETL dan ELT yang SAMA dengan pipeline asli.
+"""Peragaan: memasukkan file trip dummy lewat fungsi ETL dan ELT yang SAMA dengan pipeline asli.
 
   python -m demo.jalankan_demo --dry-run     # hanya Extract+Transform di memori, tanpa database
   python -m demo.jalankan_demo --etl         # muat ke warehouse ETL  (butuh DATABASE_URL)
   python -m demo.jalankan_demo --elt         # muat ke warehouse ELT  (butuh DATABASE_URL)
-Setelah memuat, dashboard otomatis refresh (dash.refresh_all). Bersihkan dengan demo.bersihkan_demo.
-Fakta hanya dibuat untuk 1-14 Des 2026 (BATAS) agar tidak membebani database atau mencemari bulan berjalan.
+
+File yang dibaca adalah satu-satunya .csv di demo/data/ (--dry-run memakai demo/contoh/ bila folder itu kosong).
+Data dummy sebelumnya selalu dihapus dulu, jadi file boleh diganti dan di-upload berulang kali.
 """
 import argparse
 import os
@@ -14,61 +15,113 @@ from pathlib import Path
 
 import pandas as pd
 
-BULAN = "202612"
-BATAS = pd.Timestamp("2026-12-15")            # grid fakta demo: 1-14 Desember saja
-FILE = Path(__file__).parent / "data" / "JC-202612-DEMO-tripdata.csv"
-os.environ.setdefault("DEMO_TRIP_FILE", str(FILE))
+from demo.bersihkan_demo import BULAN, hapus_dummy, total_trip
+
+SINI = Path(__file__).parent
+AWAL, AKHIR = pd.Timestamp("2027-01-01"), pd.Timestamp("2027-02-01")
+MAKS_BARIS = 20_000                           # agar database gratis tidak terbebani
+KOLOM = ["ride_id", "rideable_type", "started_at", "ended_at", "start_station_name", "start_station_id",
+         "end_station_name", "end_station_id", "start_lat", "start_lng", "end_lat", "end_lng", "member_casual"]
 
 
-def _dim_dari_file():
-    from demo.buat_data_dummy import STASIUN
-    return pd.DataFrame([{"station_id": i, "live_station_id": i, "station_name": n, "wilayah":
-                          "Hoboken" if i.startswith("HB") else "Jersey City", "capacity": 20, "lat": la,
-                          "lng": lo, "in_live_feed": True, "metode_pemetaan": "id", "wilayah_kode": 0}
-                         for i, n, la, lo in STASIUN])
+def cari_file(contoh=False):
+    f = sorted((SINI / "data").glob("*.csv")) or (sorted((SINI / "contoh").glob("*.csv")) if contoh else [])
+    if len(f) != 1:
+        raise SystemExit(f"Harus ada tepat satu file .csv di demo/data/, ditemukan {len(f)}: {[x.name for x in f]}")
+    return f[0]
+
+
+def periksa(file):
+    """Menolak file yang salah bentuk sebelum database disentuh. Mengembalikan (slot awal, slot akhir eksklusif)."""
+    d = pd.read_csv(file, dtype=str)
+    kurang = [k for k in KOLOM if k not in d.columns]
+    if kurang:
+        raise SystemExit(f"Kolom tidak lengkap: {kurang}. Simpan file dengan pemisah koma (Excel Indonesia memakai titik koma).")
+    if not 1 <= len(d) <= MAKS_BARIS:
+        raise SystemExit(f"Jumlah baris {len(d)}; batasnya 1 sampai {MAKS_BARIS}.")
+    t = pd.to_datetime(d["started_at"], errors="coerce", format="%Y-%m-%d %H:%M:%S").dropna()
+    if t.empty:
+        raise SystemExit("Kolom started_at harus berformat YYYY-MM-DD HH:MM:SS, misalnya 2027-01-20 08:15:00.")
+    if t.min() < AWAL or t.max() >= AKHIR:
+        raise SystemExit(f"Tanggal harus di Januari 2027; file berisi {t.min()} sampai {t.max()}.")
+    return t.min().normalize(), t.max().normalize() + pd.Timedelta(days=1)
+
+
+def periksa_stasiun(file, dikenal):
+    d = pd.read_csv(file, dtype=str)
+    asing = (set(d["start_station_id"].dropna()) | set(d["end_station_id"].dropna())) - set(dikenal)
+    if asing:
+        raise SystemExit(f"ID stasiun tidak dikenal: {sorted(asing)[:10]}. Pakai ID yang ada di file contoh.")
+
+
+def lapor(baris):
+    """Cetak ke log dan, bila di GitHub Actions, ke halaman ringkasan."""
+    print("\n".join(baris), flush=True)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+            f.write("\n\n".join(baris) + "\n\n")
+
+
+def _selesai(conn, jalur, sebelum, t0):
+    with conn.cursor() as cur:
+        cur.execute("select dash.refresh_all()")
+    sesudah = total_trip(conn)
+    conn.commit()
+    lapor([f"[{jalur}] DASHBOARD : total trip {sebelum:,} -> {sesudah:,} (+{sesudah - sebelum:,}), selesai {time.time() - t0:.1f} detik"])
 
 
 def dry_run():
     from etl import extract
     from etl import transform as T
-    t0 = time.time()
+    from demo.buat_data_dummy import STASIUN
+    file = cari_file(contoh=True)
+    awal, batas = periksa(file)
+    periksa_stasiun(file, [s[0] for s in STASIUN])
+    os.environ["DEMO_TRIP_FILE"] = str(file)
+    dim = pd.DataFrame([{"station_id": i, "station_name": n} for i, n, _, _ in STASIUN])
     raw = extract.extract_etl_source1(BULAN)
-    print(f"[dry-run] Extract : {len(raw)} baris, {raw.shape[1]} kolom")
-    bersih, ringkas = T.bersihkan_trips(raw, BULAN)
-    print(f"[dry-run] Transform: bersih {len(bersih)} baris; ringkasan {ringkas}")
-    bersih, _ = T.petakan_stasiun_trip(bersih, _dim_dari_file())
+    bersih, r = T.bersihkan_trips(raw, BULAN)
+    bersih, _ = T.petakan_stasiun_trip(bersih, dim)
     fakta = T.agregasi_trips(bersih, BULAN)
-    fakta = fakta[fakta["waktu"] < BATAS]
-    print(f"[dry-run] Fakta   : {len(fakta)} baris grid, total trip keluar {int(fakta['trips_keluar'].sum())}"
-          f", masuk {int(fakta['trips_masuk'].sum())}")
-    print(f"[dry-run] selesai {time.time() - t0:.1f} detik. Tidak ada yang ditulis ke database.")
+    fakta = fakta[(fakta["waktu"] >= awal) & (fakta["waktu"] < batas)]
+    lapor([f"[uji] {file.name}: {len(raw)} baris mentah -> {len(bersih)} bersih "
+           f"(duplikat {r['duplikat_ride_id']}, durasi tidak wajar {r['durasi_tidak_wajar']}) -> {len(fakta)} baris fakta",
+           "[uji] tidak ada yang ditulis ke database"])
+    return fakta
 
 
 def etl():
-    from etl import config, extract, load, run_etl
+    from etl import extract, load
     from etl import transform as T
-    mulai = datetime.now(timezone.utc)
+    file = cari_file()
+    awal, batas = periksa(file)
+    os.environ["DEMO_TRIP_FILE"] = str(file)
+    mulai, t0 = datetime.now(timezone.utc), time.time()
     conn = load.connect()
     try:
-        dim = run_etl._pastikan_dim(conn)
-        raw = extract.extract_etl_source1(BULAN)                                  # E
-        bersih, ringkas = T.bersihkan_trips(raw, BULAN)                           # T
-        bersih, dim_baru = T.petakan_stasiun_trip(bersih, dim)
-        fakta = T.agregasi_trips(bersih, BULAN)
-        fakta = fakta[fakta["waktu"] < BATAS]
-        awal = pd.Timestamp("2026-12-01")
-        cuaca = load.baca_cuaca(conn, awal.to_pydatetime(), BATAS.to_pydatetime())
-        cuaca["hour_ts"] = pd.to_datetime(cuaca["hour_ts"])
-        fakta = T.tambah_fitur(T.tambah_kalender(T.gabung_cuaca(fakta, cuaca)))
-        load.load_dim_historical(conn, dim_baru)                                  # L
-        n = load.load_fact_trips(conn, fakta)
-        load.catat_batch(conn, "DEMO-JC-202612-tripdata.csv", "DEMO", ringkas, n)
-        load.catat_log(conn, "demo_trips", mulai, "sukses", len(raw), len(fakta), n, "data dummy demo presentasi")
-        conn.commit()
+        dim = load.baca_dim(conn)
+        periksa_stasiun(file, dim["station_id"])
+        hapus_dummy(conn, "etl")
         with conn.cursor() as cur:
             cur.execute("select dash.refresh_all()")
-        conn.commit()
-        print(f"[ETL] extract {len(raw)} -> fakta {len(fakta)} -> load {n}; dashboard di-refresh")
+        sebelum = total_trip(conn)
+        raw = extract.extract_etl_source1(BULAN)                                  # E
+        lapor([f"[ETL] EXTRACT   : {len(raw):,} baris, {raw.shape[1]} kolom dari {file.name}"])
+        bersih, r = T.bersihkan_trips(raw, BULAN)                                 # T (pandas, di luar database)
+        bersih, dim_baru = T.petakan_stasiun_trip(bersih, dim)
+        fakta = T.agregasi_trips(bersih, BULAN)
+        fakta = fakta[(fakta["waktu"] >= awal) & (fakta["waktu"] < batas)]
+        cuaca = load.baca_cuaca(conn, awal.to_pydatetime(), batas.to_pydatetime())
+        cuaca["hour_ts"] = pd.to_datetime(cuaca["hour_ts"])
+        fakta = T.tambah_fitur(T.tambah_kalender(T.gabung_cuaca(fakta, cuaca)))
+        lapor([f"[ETL] TRANSFORM : {len(bersih):,} baris bersih (duplikat {r['duplikat_ride_id']}, durasi tidak wajar "
+               f"{r['durasi_tidak_wajar']} dibuang) -> {len(fakta):,} baris fakta, dikerjakan pandas"])
+        load.load_dim_historical(conn, dim_baru)                                  # L
+        n = load.load_fact_trips(conn, fakta)
+        load.catat_batch(conn, f"DEMO-{file.name}", "DEMO", r, n)
+        load.catat_log(conn, "demo_trips", mulai, "sukses", len(raw), len(fakta), n, "data dummy peragaan")
+        lapor([f"[ETL] LOAD      : {n:,} baris ke public.fact_station_30min"])
+        _selesai(conn, "ETL", sebelum, t0)
     finally:
         conn.close()
 
@@ -76,26 +129,29 @@ def etl():
 def elt():
     from elt import extract, load, transform
     from elt.run_elt import _catat
-    mulai = datetime.now(timezone.utc)
+    file = cari_file()
+    awal, batas = periksa(file)
+    os.environ["DEMO_TRIP_FILE"] = str(file)
+    mulai, t0 = datetime.now(timezone.utc), time.time()
     conn = load.connect()
     try:
-        trips, sumber = extract.extract_trips_raw(BULAN)                         # E
-        batch, n, dilewati = load.load_trips_raw(conn, trips, BULAN, sumber)     # L (raw)
-        if dilewati:
-            raise SystemExit("Batch trip 202612 sudah ada di raw_elt; jalankan demo.bersihkan_demo dulu.")
-        conn.commit()
-        r = transform.transform_trips(conn, BULAN, batch, print, batas=BATAS.to_pydatetime())   # T (SQL)
-        _catat(conn, "demo_trips", mulai, "sukses", len(trips), n, r["fact_trips"], "data dummy demo presentasi")
-        conn.commit()
+        periksa_stasiun(file, load.query_df(conn, "select station_id from elt.dim_station")["station_id"])
+        hapus_dummy(conn, "elt")
         with conn.cursor() as cur:
             cur.execute("select dash.refresh_all()")
-        conn.commit()
-        print(f"[ELT] raw {n} -> bersih {r['bersih']} -> fakta {r['fact_trips']}; dashboard di-refresh")
-    except Exception:
-        conn.rollback()
-        raise
+        sebelum = total_trip(conn)
+        trips, sumber = extract.extract_trips_raw(BULAN)                          # E
+        lapor([f"[ELT] EXTRACT   : {len(trips):,} baris, {trips.shape[1]} kolom dari {file.name}"])
+        batch, n, _ = load.load_trips_raw(conn, trips, BULAN, sumber)             # L (mentah, semua kolom teks)
+        lapor([f"[ELT] LOAD      : {n:,} baris mentah ke raw_elt.trips, termasuk baris yang rusak"])
+        r = transform.transform_trips(conn, BULAN, batch, print, batas=batas.to_pydatetime(),   # T (SQL di database)
+                                      awal=awal.to_pydatetime())
+        lapor([f"[ELT] TRANSFORM : {r['bersih']:,} baris bersih (duplikat {r['waktu_valid'] - r['tanpa_duplikat']}, durasi tidak wajar "
+               f"{r['tanpa_duplikat'] - r['durasi_wajar']} dibuang) -> {r['fact_trips']:,} baris fakta, dikerjakan SQL di PostgreSQL"])
+        _catat(conn, "demo_trips", mulai, "sukses", len(trips), n, r["fact_trips"], "data dummy peragaan")
+        _selesai(conn, "ELT", sebelum, t0)
     finally:
-        conn.close()
+        conn.close()                                                              # tanpa commit = semua dibatalkan
 
 
 if __name__ == "__main__":

@@ -1,8 +1,8 @@
-"""Membuat file trip dummy (skema Citi Bike asli) untuk demo presentasi.
+"""Membuat file trip dummy (skema Citi Bike asli) untuk peragaan.
 
-Isi: ~200 perjalanan pada 1-14 Desember 2026 antar stasiun Jersey City/Hoboken yang nyata.
-Data ini FIKTIF dan hanya untuk demo; dihapus oleh demo/bersihkan_demo.py.
-Penggunaan: python demo/buat_data_dummy.py [jumlah_baris] [seed]
+Isi: 1.000 perjalanan sah pada 20-21 Januari 2027 antar stasiun Jersey City/Hoboken yang nyata, ditambah 10 baris
+yang sengaja rusak (4 duplikat, 3 durasi negatif, 3 lebih dari 24 jam). Data FIKTIF, dihapus lagi setelah peragaan.
+Penggunaan: python demo/buat_data_dummy.py [jumlah_baris_sah]
 """
 import sys
 from pathlib import Path
@@ -26,27 +26,37 @@ STASIUN = [  # (id, nama, lat, lng) - stasiun nyata dari dim_station
 ]
 
 
-def buat(n=200, seed=2026):
+def buat(n=1000, kotor=True, seed=2027):
+    """n perjalanan sah pada 20-21 Januari 2027; bila kotor=True ditambah 10 baris rusak untuk memperagakan cleaning."""
     rng = np.random.default_rng(seed)
-    hari = rng.integers(1, 15, n)
     jam = rng.choice(24, n, p=_bobot_jam())
-    mulai = pd.to_datetime("2026-12-01") + pd.to_timedelta(hari - 1, "D") + pd.to_timedelta(jam, "h") \
+    mulai = pd.to_datetime("2027-01-20") + pd.to_timedelta(rng.integers(0, 2, n), "D") + pd.to_timedelta(jam, "h") \
         + pd.to_timedelta(rng.integers(0, 3600, n), "s")
-    durasi = np.clip(rng.lognormal(6.6, 0.55, n), 90, 3 * 3600)
-    selesai = mulai + pd.to_timedelta(durasi, "s")
+    durasi = np.clip(rng.lognormal(6.3, 0.55, n), 90, 3 * 3600).astype(int)
     a = rng.integers(0, len(STASIUN), n)
     b = (a + rng.integers(1, len(STASIUN), n)) % len(STASIUN)
     df = pd.DataFrame({
-        "ride_id": [f"DEMO{i:012X}" for i in rng.integers(0, 16**12, n)],
+        "ride_id": [f"DEMO{i:012d}" for i in range(1, n + 1)],
         "rideable_type": rng.choice(["classic_bike", "electric_bike"], n, p=[0.45, 0.55]),
-        "started_at": mulai.strftime("%Y-%m-%d %H:%M:%S"), "ended_at": selesai.strftime("%Y-%m-%d %H:%M:%S"),
+        "started_at": mulai, "ended_at": mulai + pd.to_timedelta(durasi, "s"),
         "start_station_name": [STASIUN[i][1] for i in a], "start_station_id": [STASIUN[i][0] for i in a],
         "end_station_name": [STASIUN[i][1] for i in b], "end_station_id": [STASIUN[i][0] for i in b],
         "start_lat": [STASIUN[i][2] for i in a], "start_lng": [STASIUN[i][3] for i in a],
         "end_lat": [STASIUN[i][2] for i in b], "end_lng": [STASIUN[i][3] for i in b],
         "member_casual": rng.choice(["member", "casual"], n, p=[0.8, 0.2]),
     })
-    return df.drop_duplicates("ride_id").reset_index(drop=True)
+    if kotor:
+        duplikat = df.iloc[:4].copy()                                            # 4 baris ganda
+        negatif = df.iloc[4:7].copy()                                            # 3 selesai sebelum mulai
+        negatif["ended_at"] = negatif["started_at"] - pd.Timedelta(minutes=10)
+        lama = df.iloc[7:10].copy()                                              # 3 lebih dari 24 jam
+        lama["ended_at"] = lama["started_at"] + pd.Timedelta(hours=30)
+        rusak = pd.concat([negatif, lama])
+        rusak["ride_id"] = [f"DEMORUSAK{i:07d}" for i in range(1, 7)]
+        df = pd.concat([df, duplikat, rusak], ignore_index=True)
+    for c in ("started_at", "ended_at"):
+        df[c] = df[c].dt.strftime("%Y-%m-%d %H:%M:%S")
+    return df
 
 
 def _bobot_jam():
@@ -55,10 +65,9 @@ def _bobot_jam():
 
 
 if __name__ == "__main__":
-    n = int(sys.argv[1]) if len(sys.argv) > 1 else 200
-    seed = int(sys.argv[2]) if len(sys.argv) > 2 else 2026
-    out = Path(__file__).parent / "data" / "JC-202612-DEMO-tripdata.csv"
+    n = int(sys.argv[1]) if len(sys.argv) > 1 else 1000
+    out = Path(__file__).parent / "contoh" / "data_dummy_januari.csv"
     out.parent.mkdir(exist_ok=True)
-    d = buat(n, seed)
+    d = buat(n)
     d.to_csv(out, index=False)
-    print(f"{len(d)} baris -> {out}")
+    print(f"{len(d)} baris ({n} sah, {len(d) - n} sengaja rusak) -> {out}")

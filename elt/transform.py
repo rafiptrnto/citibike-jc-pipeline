@@ -121,7 +121,7 @@ select %(bulan)s, ride_id, st, en, start_sid, end_sid, %(batch)s from _map
 SQL_FACT_TRIPS = """
 insert into elt.fact_station_30min (station_id, waktu, tanggal, jam, hari, akhir_pekan, suhu_c, hujan_mm,
                                     angin_kmh, trips_keluar, trips_masuk, net_flow_trip)
-with awal as (select to_date(%(bulan)s || '01', 'YYYYMMDD')::timestamp as t),
+with awal as (select coalesce(%(awal)s::timestamp, to_date(%(bulan)s || '01', 'YYYYMMDD')::timestamp) as t),
 stasiun as (select start_sid as sid from elt.trips_clean where bulan = %(bulan)s and start_sid is not null
             union select end_sid from elt.trips_clean where bulan = %(bulan)s and end_sid is not null),
 slot as (select generate_series(a.t, least(a.t + interval '1 month', %(batas)s::timestamp) - interval '30 minutes', interval '30 minutes') as w
@@ -234,11 +234,12 @@ def _hitung(cur, tabel):
     return cur.fetchone()[0]
 
 
-def transform_trips(conn, bulan, batch_id, say=print, batas=None):
+def transform_trips(conn, bulan, batch_id, say=print, batas=None, awal=None):
     """Transformasi trip data bulan `bulan` dari batch raw `batch_id`. Mengembalikan ringkasan jumlah baris."""
     import pandas as pd
     from etl import config
     p = {"bulan": bulan, "batch": batch_id, "dmin": config.DURASI_MIN_DETIK, "dmax": config.DURASI_MAX_DETIK,
+         "awal": awal,             # awal dan batas hanya diisi saat peragaan; bawaannya satu bulan penuh
          "batas": batas or (pd.Timestamp(f"{bulan[:4]}-{bulan[4:]}-01") + pd.offsets.MonthBegin(1)).to_pydatetime()}
     ringkas = {}
     with conn.cursor() as cur:

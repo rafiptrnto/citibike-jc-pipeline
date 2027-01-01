@@ -18,7 +18,7 @@ PREFIX_WILAYAH = {"JC": "Jersey City", "HB": "Hoboken"}
 
 # Sumber batch: trip data bulanan Citi Bike Jersey City
 S3_BASE = "https://s3.amazonaws.com/tripdata"
-BULAN_AWAL = "202607"  # data historical proyek dimulai Juli 2026
+BULAN_AWAL = os.environ.get("BULAN_AWAL", "202607")  # bulan trip pertama yang dimuat; bawaan Juli 2026
 
 # Sumber streaming: GBFS Citi Bike
 GBFS_DISCOVERY = "https://gbfs.citibikenyc.com/gbfs/2.3/gbfs.json"

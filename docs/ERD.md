@@ -1,5 +1,7 @@
 # ERD warehouse ETL (skema bintang)
 
+![erd](gambar/erd.png)
+
 ```mermaid
 erDiagram
     dim_station ||--o{ fact_station_30min : "station_id"

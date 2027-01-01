@@ -1,0 +1,37 @@
+bulan,tahap,kategori,aturan,pelanggaran,hasil,keterangan
+202610,sebelum,uniqueness,ride_id_unik,0,PASS,Satu baris per perjalanan
+202610,sebelum,null,kolom_wajib_terisi,0,PASS,"ride_id, waktu mulai, waktu selesai"
+202610,sebelum,null,nama_stasiun_terisi_bila_id_ada,0,PASS,Nama stasiun ada untuk setiap ID stasiun
+202610,sebelum,range,durasi_wajar,33,FAIL,Durasi 1 menit sampai 24 jam
+202610,sebelum,range,tanggal_dalam_bulan_file,0,PASS,Waktu mulai di dalam bulan file
+202610,sebelum,range,durasi_analisis_dalam_pagar_iqr,8399,FAIL,"Durasi untuk rata-rata tidak melebihi Q3 + 1,5 x IQR"
+202610,sebelum,datatype,waktu_bertipe_datetime,2,FAIL,Jumlah kolom waktu yang belum datetime
+202610,sebelum,referential integrity,stasiun_awal_ada_di_dimensi,0,PASS,Stasiun awal terdaftar di dim_station
+202610,sebelum,distribusi,median_durasi_stabil,0,PASS,"Median durasi 6.32 menit (acuan mentah 6.32), batas perubahan 5 persen"
+202610,sesudah,uniqueness,ride_id_unik,0,PASS,Satu baris per perjalanan
+202610,sesudah,null,kolom_wajib_terisi,0,PASS,"ride_id, waktu mulai, waktu selesai"
+202610,sesudah,null,nama_stasiun_terisi_bila_id_ada,0,PASS,Nama stasiun ada untuk setiap ID stasiun
+202610,sesudah,range,durasi_wajar,0,PASS,Durasi 1 menit sampai 24 jam
+202610,sesudah,range,tanggal_dalam_bulan_file,0,PASS,Waktu mulai di dalam bulan file
+202610,sesudah,range,durasi_analisis_dalam_pagar_iqr,0,PASS,"Durasi untuk rata-rata tidak melebihi Q3 + 1,5 x IQR"
+202610,sesudah,datatype,waktu_bertipe_datetime,0,PASS,Jumlah kolom waktu yang belum datetime
+202610,sesudah,referential integrity,stasiun_awal_ada_di_dimensi,0,PASS,Stasiun awal terdaftar di dim_station
+202610,sesudah,distribusi,median_durasi_stabil,0,PASS,"Median durasi 6.31 menit (acuan mentah 6.32), batas perubahan 5 persen"
+202611,sebelum,uniqueness,ride_id_unik,0,PASS,Satu baris per perjalanan
+202611,sebelum,null,kolom_wajib_terisi,0,PASS,"ride_id, waktu mulai, waktu selesai"
+202611,sebelum,null,nama_stasiun_terisi_bila_id_ada,0,PASS,Nama stasiun ada untuk setiap ID stasiun
+202611,sebelum,range,durasi_wajar,58,FAIL,Durasi 1 menit sampai 24 jam
+202611,sebelum,range,tanggal_dalam_bulan_file,0,PASS,Waktu mulai di dalam bulan file
+202611,sebelum,range,durasi_analisis_dalam_pagar_iqr,6338,FAIL,"Durasi untuk rata-rata tidak melebihi Q3 + 1,5 x IQR"
+202611,sebelum,datatype,waktu_bertipe_datetime,2,FAIL,Jumlah kolom waktu yang belum datetime
+202611,sebelum,referential integrity,stasiun_awal_ada_di_dimensi,0,PASS,Stasiun awal terdaftar di dim_station
+202611,sebelum,distribusi,median_durasi_stabil,0,PASS,"Median durasi 6.02 menit (acuan mentah 6.02), batas perubahan 5 persen"
+202611,sesudah,uniqueness,ride_id_unik,0,PASS,Satu baris per perjalanan
+202611,sesudah,null,kolom_wajib_terisi,0,PASS,"ride_id, waktu mulai, waktu selesai"
+202611,sesudah,null,nama_stasiun_terisi_bila_id_ada,0,PASS,Nama stasiun ada untuk setiap ID stasiun
+202611,sesudah,range,durasi_wajar,0,PASS,Durasi 1 menit sampai 24 jam
+202611,sesudah,range,tanggal_dalam_bulan_file,0,PASS,Waktu mulai di dalam bulan file
+202611,sesudah,range,durasi_analisis_dalam_pagar_iqr,0,PASS,"Durasi untuk rata-rata tidak melebihi Q3 + 1,5 x IQR"
+202611,sesudah,datatype,waktu_bertipe_datetime,0,PASS,Jumlah kolom waktu yang belum datetime
+202611,sesudah,referential integrity,stasiun_awal_ada_di_dimensi,0,PASS,Stasiun awal terdaftar di dim_station
+202611,sesudah,distribusi,median_durasi_stabil,0,PASS,"Median durasi 6.02 menit (acuan mentah 6.02), batas perubahan 5 persen"

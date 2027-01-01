@@ -1,0 +1,24 @@
+nama_cek,lolos,nilai,keterangan,dicek_wib
+tidak_ada_duplikat_kunci,True,0,[uniqueness] Satu baris per stasiun per slot,2026-12-27 20:31
+slot_30_menit_valid,True,0,[range] Semua waktu tepat di awal slot 30 menit (R3),2026-12-27 20:31
+stasiun_hanya_jc_hb,True,0,[referential integrity] Hanya stasiun Jersey City/Hoboken (R1),2026-12-27 20:31
+fakta_punya_stasiun,True,0,[referential integrity] Setiap baris fakta terhubung ke dim_station (R2),2026-12-27 20:31
+net_flow_trip_konsisten,True,0,net_flow_trip = trips_masuk - trips_keluar (R6),2026-12-27 20:31
+kosong_penuh_konsisten,True,0,Penanda kosong/penuh sesuai jumlah sepeda/dok (R6),2026-12-27 20:31
+nilai_tidak_negatif,True,0,[range] Tidak ada jumlah negatif,2026-12-27 20:31
+kalender_terisi,True,0,"[null] Kolom tanggal, jam, hari, akhir_pekan terisi",2026-12-27 20:31
+data_streaming_segar_menit,True,1,Snapshot GBFS terakhir kurang dari 40 menit lalu,2026-12-27 20:31
+cakupan_cuaca_persen,True,100,Persentase baris fakta yang sudah punya data cuaca (R7),2026-12-27 20:31
+bulan_trip_dimuat,True,5,Jumlah file trip bulanan yang sudah dimuat,2026-12-27 20:31
+dim_stasiun_tidak_null,True,0,"[null] Nama, koordinat, wilayah, dan kode wilayah stasiun terisi",2026-12-27 20:31
+fitur_turunan_tidak_null,True,0,[null] Kolom kelompok waktu dan jam sibuk terisi di semua baris,2026-12-27 20:31
+normalisasi_terisi_bila_sumber_ada,True,0,[null] Kolom normalisasi terisi bila nilai asalnya ada,2026-12-27 20:31
+suhu_dalam_rentang,True,0,"[range] Suhu -30..50 C, angin 0..150 km/jam, hujan 0..100 mm",2026-12-27 20:31
+normalisasi_dalam_0_1,True,0,[range] Nilai normalisasi dan rasio isi berada di 0..1,2026-12-27 20:31
+jam_hari_dalam_rentang,True,0,[range] Jam 0..23 dan hari 0..6,2026-12-27 20:31
+sepeda_tidak_melebihi_kapasitas,False,350,[range] Sepeda tersedia tidak melebihi kapasitas stasiun,2026-12-27 20:31
+tipe_data_konsisten,True,0,[datatype] Tipe data kolom utama tabel fakta sesuai rancangan skema,2026-12-27 20:31
+proporsi_akhir_pekan_wajar,True,29,"[distribusi] Persentase baris akhir pekan wajar (sekitar 28,6 persen)",2026-12-27 20:31
+proporsi_kelompok_waktu_wajar,True,0,[distribusi] Setiap kelompok waktu memiliki 12..30 persen baris (dini hari dan pagi sekitar 25 persen),2026-12-27 20:31
+rata2_suhu_wajar,True,11,[distribusi] Rata-rata suhu seluruh data berada di 0..30 C,2026-12-27 20:31
+extract_dicatat_2_hari_terakhir,True,121,Log extract tercatat dalam 2 hari terakhir,2026-12-27 20:31

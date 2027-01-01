@@ -2,6 +2,101 @@
 
 Tugas Besar Big Data Ganjil 2026/2027, Kelompok 14: Herpratama Rafi Putranto (101032300076) dan Fandy Rifky Melani Saputra (101032300181).
 
+Perbandingan pipeline ETL dan ELT pada data sepeda berbagi Citi Bike Jersey City dan Hoboken: tiga sumber data (trip CSV, GBFS JSON, cuaca JSON), dua warehouse PostgreSQL, tiga dashboard, dan satu eksperimen terkontrol.
+
+| | |
+|---|---|
+| Dashboard | [ETL vs ELT](https://datastudio.google.com/reporting/f96bca77-b304-4717-bd5f-24da91ac03d6), [ETL](https://datastudio.google.com/reporting/219f29f2-c0fc-4210-95a2-7d35980fd43b), [ELT](https://datastudio.google.com/reporting/247d3ce1-e284-4497-96a1-5c62ea195472) |
+| Hasil eksperimen | [eksperimen/hasil/ringkasan.csv](eksperimen/hasil/ringkasan.csv) |
+| Dokumen | [Arsitektur](docs/arsitektur.md), [ERD](docs/ERD.md), [kamus data](docs/kamus_data.md), [DDL](sql/ddl_etl.sql), [query analitik](sql/analytics_queries.sql) |
+
+![Arsitektur sistem](docs/gambar/arsitektur.png)
+
+## Struktur repository
+
+```
+citibike-jc-pipeline/
+├── README.md
+├── requirements.txt        library pipeline (requirements-ml.txt untuk machine learning)
+├── .env.example            contoh alamat database; salin menjadi .env
+├── data/
+│   ├── siapkan_data.py     mengunduh data mentah dan membuat hasil transform tanpa database
+│   ├── raw/                hasil extract, tanpa perubahan (tidak di-commit)
+│   └── processed/          hasil transform ETL (hanya contoh yang di-commit)
+├── etl/                    extract.py, transform.py, validate.py, load.py, quality.py, run_etl.py, loop.py
+├── elt/                    extract_load.py, extract.py, load.py, transform.py, mart.py, run_elt.py, loop.py
+├── sql/
+│   ├── ddl_etl.sql         DDL lengkap warehouse ETL
+│   ├── analytics_queries.sql   delapan query analitik
+│   ├── 001 sampai 005      skrip penyiapan skema
+│   └── elt/                00 (skema) sampai 06 (metadata): staging, join, fitur, mart, validasi
+├── logs/                   ekspor log extract, transform, load, dan validasi
+├── notebooks/              notebook ETL, ELT, dan pengisian data streaming lama
+├── dashboard/              tautan dan tangkapan layar dashboard
+├── docs/                   diagram arsitektur, ERD, kamus data
+├── eksperimen/             eksperimen ETL vs ELT dan hasilnya
+├── ml/, banding/           model prediksi dan pengisi dashboard pembanding
+├── demo/                   data dummy untuk peragaan; upload .csv ke demo/data/ (lihat demo/PANDUAN_DEMO.md)
+├── tests/                  uji unit (tanpa database)
+├── handoff/, CLAUDE.md     catatan kerja dengan asisten AI
+└── .github/workflows/      penjadwalan otomatis
+```
+
+## Menjalankan dari kondisi bersih
+
+Kebutuhan: Python 3.12, `psql`, dan dua database PostgreSQL 15 ke atas yang kosong (satu untuk ETL, satu untuk ELT). Perintah memakai bash; di Windows gunakan Git Bash.
+
+**1. Pasang library dan jalankan uji unit**
+
+```bash
+git clone https://github.com/rafiptrnto/citibike-jc-pipeline && cd citibike-jc-pipeline
+pip install -r requirements.txt && python -m pytest -v
+```
+
+**2. Isi alamat database**
+
+```bash
+cp .env.example .env            # lalu isi DATABASE_URL dan DATABASE_URL_ELT
+set -a; . ./.env; set +a
+export BULAN_AWAL=202610        # cakupan laporan: mulai Oktober 2026
+```
+
+**3. Siapkan skema.** Di luar Supabase, buat dulu role `anon`: `psql -d "$DATABASE_URL" -c "create role anon nologin"`.
+
+```bash
+psql -d "$DATABASE_URL" -f sql/001_etl_schema.sql -f sql/003_etl_fitur.sql -f sql/004_etl_validasi_dim_date.sql
+psql -d "$DATABASE_URL_ELT" -f sql/002_elt_schema.sql
+DATABASE_URL="$DATABASE_URL_ELT" python -m elt.mart --siapkan
+```
+
+**4. Pipeline ETL** (extract, transform, validasi, load)
+
+```bash
+python -m etl.run_etl weather && python -m etl.run_etl trips
+python -m etl.run_etl stream && python -m etl.run_etl quality
+```
+
+**5. Pipeline ELT** (load mentah, lalu transformasi SQL)
+
+```bash
+export DATABASE_URL="$DATABASE_URL_ELT"
+python -m elt.run_elt batch 202610 && python -m elt.run_elt batch 202611
+python -m elt.run_elt stream && python -m elt.run_elt harian
+```
+
+Langkah ini diuji pada 28 Desember 2026 dari database lokal kosong dan selesai dalam beberapa menit. Hasil yang diharapkan untuk Oktober dan November 2026: 196.122 trip mentah, 196.031 trip bersih, dan 316.224 baris fakta berdata trip, sama di ETL dan ELT. Perintah `trips` memuat setiap bulan yang sudah terbit, jadi jumlahnya bertambah setelah berkas Desember terbit.
+
+Pilihan lain:
+
+- `python data/siapkan_data.py 202610 202611`: data mentah dan hasil transform saja, tanpa database.
+- `python -m elt.extract_load 202610`: hanya memuat data mentah ELT.
+- `psql -d "$DATABASE_URL" -f sql/analytics_queries.sql`: delapan query analitik.
+- Dashboard: lihat [dashboard/README.md](dashboard/README.md).
+
+Di GitHub Actions, `DATABASE_URL` dan `DATABASE_URL_ELT` disimpan sebagai *repository secret*.
+
+## Pipeline ETL
+
 Pipeline **ETL** (Extract → Transform → Load) yang berjalan otomatis di GitHub Actions. Data diambil dari tiga sumber, dibersihkan dan diolah di Python, lalu **hanya data yang sudah bersih** dimuat ke Supabase (PostgreSQL). Tidak ada input manual.
 
 ```
@@ -11,22 +106,7 @@ GBFS station_info      │                                                      
 Open-Meteo (cuaca)     ┘                                                                  dim_station, weather_hourly)
 ```
 
-## Struktur
-
-| File | Isi |
-|---|---|
-| `etl/config.py` | URL sumber, zona waktu, batas aturan transformasi |
-| `etl/extract.py` | Mengambil GBFS, file trip bulanan dari S3, cuaca Open-Meteo |
-| `etl/transform.py` | Tujuh aturan transformasi (tanpa akses jaringan/database, bisa diuji) |
-| `etl/load.py` | Upsert ke Supabase, log, penanda file yang sudah dimuat |
-| `etl/quality.py` | Uji kualitas data setelah load |
-| `etl/run_etl.py` | Integrasi E → T → L per job + pencatatan log |
-| `etl/loop.py` | Loop tiap 10 menit di runner GitHub Actions |
-| `tests/test_transform.py` | Uji unit setiap aturan transformasi |
-| `sql/001_etl_schema.sql` | Skema tabel target |
-| `notebooks/backfill_streaming_colab.ipynb` | Memuat snapshot lama dari Drive (sekali jalan) |
-
-## Aturan transformasi
+### Aturan transformasi
 
 | Kode | Aturan | Fungsi |
 |---|---|---|
@@ -45,13 +125,14 @@ Open-Meteo (cuaca)     ┘                                                      
 | `etl-loop.yml` (utama) | Memicu dirinya sendiri tiap ±5,7 jam; cron 6 jam sebagai cadangan | Stream tiap 10 menit + job harian sekali sehari setelah 06.00 UTC (`etl/loop.py`) |
 | `etl-daily.yml` | Setiap kode ETL berubah; cron harian cadangan | Uji unit, cuaca 10 hari terakhir, file trip bulan baru (inkremental), uji kualitas |
 | `etl-stream.yml` | Manual | Satu snapshot GBFS (uji/demo) |
+| `demo-data.yml` | Upload/hapus .csv di `demo/data/`; manual | Peragaan dengan data dummy (`demo/PANDUAN_DEMO.md`) |
 | `tests.yml` | Setiap push | Uji unit |
 
 Cron GitHub `*/10` tidak berjalan di repo ini, jadi jeda 10 menit diatur di dalam runner dan run berikutnya dipicu lewat `workflow_dispatch` (diizinkan untuk `GITHUB_TOKEN`).
 
 Semua job aman dijalankan ulang (upsert + snapshot yang sudah diproses dilewati). Setiap job tercatat di tabel `etl_log_run`; uji kualitas di `etl_quality_check`. Jika job gagal, GitHub mengirim email.
 
-## Pipeline ELT (Minggu 11)
+## Pipeline ELT
 
 Pipeline **ELT** memakai sumber yang sama dengan ETL, tetapi dimuat mentah dulu lalu ditransformasi dengan SQL di database. Datanya ada di **project Supabase terpisah** (`citibike-elt`, secret GitHub `DATABASE_URL_ELT`) karena paket gratis dibatasi 500 MB per project. Rentang data ELT sama dengan ETL (1 Oktober 2026 s.d. sekarang), dan kedua pipeline berjalan sendiri-sendiri.
 
@@ -71,28 +152,3 @@ Hasil verifikasi pada 29 Nov 2026: `elt.fact_station_30min` dan `public.fact_sta
 ## Machine learning dan dashboard pembanding
 
 `ml.yml` berjalan harian: melatih model yang sama dari kedua warehouse (`ml/latih_model.py`), menyimpan metrik ke `ml_hasil` dan prediksi trip 24 jam ke `ml_prediksi`, lalu mengisi `dash.banding` (`banding/kumpulkan.py`) untuk dashboard "ETL vs ELT". Eksperimen terkontrol ada di `eksperimen/` (workflow `eksperimen.yml`).
-
-## Dokumen
-
-[Arsitektur](docs/arsitektur.md), [ERD](docs/ERD.md), [kamus data](docs/kamus_data.md), [DDL](sql/ddl_etl.sql), [query analitik](sql/analytics_queries.sql).
-
-## Menyiapkan database dari kosong
-
-```bash
-psql "$DATABASE_URL" -f sql/001_etl_schema.sql -f sql/003_etl_fitur.sql -f sql/004_etl_validasi_dim_date.sql
-psql "$DATABASE_URL_ELT" -f sql/002_elt_schema.sql
-DATABASE_URL="$DATABASE_URL_ELT" python -m elt.mart --siapkan
-```
-
-Skema memakai role `anon` bawaan Supabase; pada PostgreSQL biasa jalankan dulu `create role anon nologin`. Matview dashboard dijelaskan di `sql/dashboard_views.md`.
-
-## Menjalankan
-
-```bash
-pip install -r requirements.txt
-python -m pytest -v                         # uji unit, tanpa database
-export DATABASE_URL="postgresql://..."      # Supabase > Connect > Session pooler
-python -m etl.run_etl stream                # atau: daily | weather | trips | quality
-```
-
-Di GitHub, `DATABASE_URL` disimpan sebagai *repository secret* (Settings → Secrets and variables → Actions).

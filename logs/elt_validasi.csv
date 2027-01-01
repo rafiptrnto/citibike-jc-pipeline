@@ -1,0 +1,10 @@
+kategori,aturan,pelanggaran,hasil,keterangan
+uniqueness,kunci_fakta_unik,0,PASS,Satu baris per stasiun per slot
+uniqueness,ride_id_unik,0,PASS,Satu baris per perjalanan
+null,kolom_wajib_terisi,0,PASS,Kolom kalender fakta terisi
+range,nilai_dalam_rentang,0,PASS,"Jumlah tidak negatif, jam 0-23, suhu -30..50 C, hujan 0..100 mm"
+range,durasi_trip_wajar,0,PASS,Durasi 1 menit sampai 24 jam
+datatype,tipe_kolom_sesuai,0,PASS,Tipe kolom sesuai kamus data
+referential integrity,fakta_punya_stasiun,0,PASS,Tidak ada orphan key
+distribusi,median_durasi_stabil,0,PASS,Median durasi berubah paling banyak 5 persen setelah capping
+konsistensi,cuaca_fakta_sama_dengan_dimensi,0,PASS,Cuaca pada fakta sudah memakai koreksi terbaru

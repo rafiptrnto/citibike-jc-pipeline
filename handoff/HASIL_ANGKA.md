@@ -1,3 +1,5 @@
+> USANG: angka eksperimen di berkas ini berasal dari run 22 Des 2026, sebelum pekerjaan ELT disetarakan dengan ETL. Pakai `eksperimen/hasil/ringkasan.csv` (27 Des 2026).
+
 # Angka hasil (sumber: tabel ml_hasil kedua DB, eksperimen run GitHub 50956593312, log produksi 15-22 Des)
 
 ## ML (prediksi trip keluar per stasiun per 30 menit; latih < 16 Nov, uji >= 16 Nov; baris latih 238.464, uji 77.760)

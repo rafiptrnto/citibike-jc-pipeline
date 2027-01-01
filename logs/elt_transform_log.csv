@@ -1,0 +1,8 @@
+skrip,durasi_detik,baris,status,dijalankan_wib
+01_staging_clean.sql [202610],7.749,111413,SUCCESS,2026-12-27 17:23:03
+02_join.sql [202610],2.60951,54470,SUCCESS,2026-12-27 17:23:03
+01_staging_clean.sql [202611],38.3006,84618,SUCCESS,2026-12-27 17:23:26
+02_join.sql [202611],1.89788,45065,SUCCESS,2026-12-27 17:23:26
+04_mart_aggregates.sql,15.0013,176,SUCCESS,2026-12-27 17:24:33
+05_validasi.sql,21.8125,9,SUCCESS,2026-12-27 17:24:49
+06_meta_load.sql,4.36274,4,SUCCESS,2026-12-27 17:25:11

@@ -1,5 +1,7 @@
 # Arsitektur sistem
 
+![arsitektur](gambar/arsitektur.png)
+
 ```mermaid
 flowchart LR
     subgraph S[1. Sumber data]

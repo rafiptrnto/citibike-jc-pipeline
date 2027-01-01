@@ -87,6 +87,12 @@ if __name__ == "__main__":
                 for f in ("00_ddl_staging_mart_meta.sql", "00b_isi_audit.sql", "03_features.sql"):
                     k.execute((SQL / f).read_text(encoding="utf-8"))
                     c.commit()
-        harian(c, a.hari_cuaca)
+        with c.cursor() as k:
+            k.execute("select exists (select 1 from elt.trips_clean)")
+            ada_data = k.fetchone()[0]
+        if ada_data:
+            harian(c, a.hari_cuaca)
+        else:
+            print("[mart] skema siap; belum ada data trip, langkah harian dilewati")
     finally:
         c.close()

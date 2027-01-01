@@ -1,0 +1,682 @@
+id,job,mulai_wib,detik,status,baris_extract,baris_transform,baris_load,pesan
+1,weather,2026-11-18 01:55:33,0.12,sukses,3432,3384,3384,2026-07-01 s.d. 2026-11-17; kolom cuaca fakta diperbarui untuk 3350 jam
+2,trips,2026-11-18 01:55:37,3.86,gagal,,,,"NotNullViolation: null value in column ""station_name"" of relation ""dim_station"" violates not-null constraint
+DETAIL:  Failing row contains (HB106, null, null, null, null, null, null, f, null, 2026-11-17 18:55:38.621096+00).
+
+Traceback (most recent call last):
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 22, in _jalankan
+    hasil = fungsi(conn)
+            ^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 94, in job_trips
+    load.load_dim_historical(conn, dim_baru)                          # L
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/load.py"", line 87, in load_dim_historical
+    return upsert(conn, ""dim_station"", dim_baru, [""station_id""], [])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  Fil"
+3,quality,2026-11-18 01:55:41,5.53,sukses,,,8,8/11 cek lolos
+4,weather,2026-11-18 01:56:51,0.1,sukses,336,288,288,2026-11-07 s.d. 2026-11-17; kolom cuaca fakta diperbarui untuk 254 jam
+5,trips,2026-11-18 01:56:53,86.95,gagal,,,,"ReadTimeout: HTTPSConnectionPool(host='archive-api.open-meteo.com', port=443): Read timed out. (read timeout=60)
+Traceback (most recent call last):
+  File ""/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/urllib3/connectionpool.py"", line 470, in _make_request
+    self._validate_conn(conn)
+  File ""/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/urllib3/connectionpool.py"", line 1125, in _validate_conn
+    conn.connect()
+  File ""/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/urllib3/connection.py"", line 878, in connect
+    wrapped_socket, is_verified = _ssl_wrap_socket_and_match_hostname(
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/urllib3/connection.py"", line 1080, in _ssl_wrap_socket_and_match_hostname
+    ssl_sock = ssl_wra"
+6,quality,2026-11-18 01:58:20,5.29,sukses,,,10,10/11 cek lolos
+7,weather,2026-11-18 01:59:20,0.08,sukses,336,288,288,2026-11-07 s.d. 2026-11-17; kolom cuaca fakta diperbarui untuk 254 jam
+8,trips,2026-11-18 01:59:23,69.2,sukses,329301,476928,476928,"dimuat: [""202608 ({'baris_mentah': 111227, 'waktu_tidak_valid': 0, 'duplikat_ride_id': 0, 'durasi_tidak_wajar': 43, 'di_luar_bulan': 20, 'baris_bersih': 111164})"", ""202609 ({'baris_mentah': 106628, 'waktu_tidak_valid': 0, 'duplikat_ride_id': 0, 'durasi_tidak_wajar': 37, 'di_luar_bulan': 10, 'baris_bersih': 106581})"", ""202610 ({'baris_mentah': 111446, 'waktu_tidak_valid': 0, 'duplikat_ride_id': 0, 'durasi_tidak_wajar': 33, 'di_luar_bulan': 0, 'baris_bersih': 111413})""]; belum tersedia di S3: -"
+9,quality,2026-11-18 02:00:33,7.55,sukses,,,10,10/11 cek lolos
+11,backfill_stream,2026-11-18 02:31:29,45.36,sukses,824580,136944,136944,backfill /content/drive/MyDrive/MATPIL BIG DATA/dataset_final/dataset_final_streaming.csv: 2026-09-28 22:15:09 s.d. 2026-11-17 13:16:35
+12,weather,2026-11-18 03:24:22,0.11,sukses,336,288,288,2026-11-07 s.d. 2026-11-17; kolom cuaca fakta diperbarui untuk 256 jam
+13,trips,2026-11-18 03:24:27,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+14,quality,2026-11-18 03:24:28,14.18,sukses,,,10,10/11 cek lolos
+75,weather,2026-11-18 13:00:04,-0.3,sukses,336,288,288,2026-11-08 s.d. 2026-11-18; kolom cuaca fakta diperbarui untuk 242 jam
+76,trips,2026-11-18 13:00:08,0.1,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+77,quality,2026-11-18 13:00:09,14.3,sukses,,,11,11/11 cek lolos
+139,weather,2026-11-18 22:47:16,426.77,gagal,,,,"ReadTimeout: HTTPSConnectionPool(host='api.open-meteo.com', port=443): Read timed out. (read timeout=90)
+Traceback (most recent call last):
+  File ""/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/urllib3/connectionpool.py"", line 470, in _make_request
+    self._validate_conn(conn)
+  File ""/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/urllib3/connectionpool.py"", line 1125, in _validate_conn
+    conn.connect()
+  File ""/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/urllib3/connection.py"", line 878, in connect
+    wrapped_socket, is_verified = _ssl_wrap_socket_and_match_hostname(
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/urllib3/connection.py"", line 1080, in _ssl_wrap_socket_and_match_hostname
+    ssl_sock = ssl_wrap_socket"
+140,trips,2026-11-18 22:54:24,0.08,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+141,quality,2026-11-18 22:54:25,12.82,sukses,,,11,11/11 cek lolos
+229,weather,2026-11-19 13:00:04,-0.3,sukses,336,288,288,2026-11-09 s.d. 2026-11-19; kolom cuaca fakta diperbarui untuk 242 jam
+230,trips,2026-11-19 13:00:10,0.1,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+231,quality,2026-11-19 13:00:11,12.29,sukses,,,11,11/11 cek lolos
+292,weather,2026-11-19 22:51:51,0.09,sukses,336,288,288,2026-11-09 s.d. 2026-11-19; kolom cuaca fakta diperbarui untuk 251 jam
+293,trips,2026-11-19 22:53:32,0.09,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+294,quality,2026-11-19 22:53:33,11.33,sukses,,,11,11/11 cek lolos
+383,weather,2026-11-20 13:00:03,-0.26,sukses,336,288,288,2026-11-10 s.d. 2026-11-20; kolom cuaca fakta diperbarui untuk 242 jam
+384,trips,2026-11-20 13:00:08,0.09,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+385,quality,2026-11-20 13:00:09,12.95,sukses,,,11,11/11 cek lolos
+445,weather,2026-11-20 22:34:54,0.09,sukses,336,288,288,2026-11-10 s.d. 2026-11-20; kolom cuaca fakta diperbarui untuk 251 jam
+446,trips,2026-11-20 22:35:00,0.09,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+447,quality,2026-11-20 22:35:01,13.48,sukses,,,11,11/11 cek lolos
+537,weather,2026-11-21 13:00:04,-0.34,sukses,336,288,288,2026-11-11 s.d. 2026-11-21; kolom cuaca fakta diperbarui untuk 242 jam
+538,trips,2026-11-21 13:00:09,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+539,quality,2026-11-21 13:00:11,13.78,sukses,,,11,11/11 cek lolos
+594,weather,2026-11-21 21:46:00,0.11,sukses,336,288,288,2026-11-11 s.d. 2026-11-21; kolom cuaca fakta diperbarui untuk 250 jam
+595,trips,2026-11-21 21:46:07,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+596,quality,2026-11-21 21:46:08,13.71,sukses,,,11,11/11 cek lolos
+691,weather,2026-11-22 13:00:03,-0.25,sukses,336,288,288,2026-11-12 s.d. 2026-11-22; kolom cuaca fakta diperbarui untuk 242 jam
+692,trips,2026-11-22 13:00:08,0.08,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+693,quality,2026-11-22 13:00:09,12.63,sukses,,,11,11/11 cek lolos
+714,notebook_trips,2026-11-22 16:17:37,-8.15,sukses,111446,160704,160704,"notebook ETL_Pipeline, bulan 202610"
+716,notebook_trips,2026-11-22 16:18:16,-4.98,sukses,111446,160704,160704,"notebook ETL_Pipeline, bulan 202610"
+751,weather,2026-11-22 21:41:09,0.11,sukses,336,288,288,2026-11-12 s.d. 2026-11-22; kolom cuaca fakta diperbarui untuk 250 jam
+752,trips,2026-11-22 21:41:14,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+753,quality,2026-11-22 21:41:16,15.65,sukses,,,11,11/11 cek lolos
+849,weather,2026-11-23 13:00:04,-0.32,sukses,336,288,288,2026-11-13 s.d. 2026-11-23; kolom cuaca fakta diperbarui untuk 242 jam
+850,trips,2026-11-23 13:00:09,0.1,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+851,quality,2026-11-23 13:00:10,15.56,sukses,,,11,11/11 cek lolos
+928,weather,2026-11-24 01:22:55,0.11,sukses,336,288,288,2026-11-13 s.d. 2026-11-23; kolom cuaca fakta diperbarui untuk 254 jam
+929,trips,2026-11-24 01:23:01,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+930,quality,2026-11-24 01:23:03,17.63,sukses,,,11,11/11 cek lolos
+1003,weather,2026-11-24 13:00:04,-0.36,sukses,336,288,288,2026-11-14 s.d. 2026-11-24; kolom cuaca fakta diperbarui untuk 242 jam
+1004,trips,2026-11-24 13:00:10,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+1005,quality,2026-11-24 13:00:12,17.5,sukses,,,11,11/11 cek lolos
+1079,weather,2026-11-25 00:53:37,0.11,sukses,336,288,288,2026-11-14 s.d. 2026-11-24; kolom cuaca fakta diperbarui untuk 253 jam
+1080,trips,2026-11-25 00:53:43,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+1081,quality,2026-11-25 00:53:44,16.28,sukses,,,11,11/11 cek lolos
+1157,weather,2026-11-25 13:00:04,-0.34,sukses,336,288,288,2026-11-15 s.d. 2026-11-25; kolom cuaca fakta diperbarui untuk 242 jam
+1158,trips,2026-11-25 13:00:09,0.12,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+1159,quality,2026-11-25 13:00:11,16.37,sukses,,,11,11/11 cek lolos
+1230,weather,2026-11-26 00:21:04,0.11,sukses,336,288,288,2026-11-15 s.d. 2026-11-25; kolom cuaca fakta diperbarui untuk 253 jam
+1231,trips,2026-11-26 00:21:11,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+1232,quality,2026-11-26 00:21:13,17.16,sukses,,,11,11/11 cek lolos
+1311,weather,2026-11-26 13:00:04,-0.33,sukses,336,288,288,2026-11-16 s.d. 2026-11-26; kolom cuaca fakta diperbarui untuk 242 jam
+1312,trips,2026-11-26 13:00:09,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+1313,quality,2026-11-26 13:00:10,17.75,sukses,,,11,11/11 cek lolos
+1382,weather,2026-11-27 00:01:44,0.09,sukses,336,288,288,2026-11-16 s.d. 2026-11-26; kolom cuaca fakta diperbarui untuk 253 jam
+1383,trips,2026-11-27 00:01:55,0.09,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+1384,quality,2026-11-27 00:01:56,15.13,sukses,,,11,11/11 cek lolos
+1466,weather,2026-11-27 13:00:04,-0.3,sukses,336,288,288,2026-11-17 s.d. 2026-11-27; kolom cuaca fakta diperbarui untuk 242 jam
+1467,trips,2026-11-27 13:00:11,0.1,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+1468,quality,2026-11-27 13:00:12,15.72,sukses,,,11,11/11 cek lolos
+1535,weather,2026-11-27 23:46:43,0.1,sukses,336,288,288,2026-11-17 s.d. 2026-11-27; kolom cuaca fakta diperbarui untuk 252 jam
+1536,trips,2026-11-27 23:46:50,0.1,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+1537,quality,2026-11-27 23:46:51,18.08,sukses,,,11,11/11 cek lolos
+1620,weather,2026-11-28 13:00:04,-0.28,sukses,336,288,288,2026-11-18 s.d. 2026-11-28; kolom cuaca fakta diperbarui untuk 242 jam
+1621,trips,2026-11-28 13:00:09,0.09,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+1622,quality,2026-11-28 13:00:11,16.91,sukses,,,11,11/11 cek lolos
+1682,weather,2026-11-28 22:39:13,0.1,sukses,336,288,288,2026-11-18 s.d. 2026-11-28; kolom cuaca fakta diperbarui untuk 251 jam
+1683,trips,2026-11-28 22:39:19,0.1,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+1684,quality,2026-11-28 22:39:20,15.84,sukses,,,11,11/11 cek lolos
+1774,weather,2026-11-29 13:00:04,-0.27,sukses,336,288,288,2026-11-19 s.d. 2026-11-29; kolom cuaca fakta diperbarui untuk 242 jam
+1775,trips,2026-11-29 13:00:10,0.09,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+1776,quality,2026-11-29 13:00:11,17.33,sukses,,,11,11/11 cek lolos
+1837,weather,2026-11-29 22:40:23,0.08,sukses,336,288,288,2026-11-19 s.d. 2026-11-29; kolom cuaca fakta diperbarui untuk 251 jam
+1838,trips,2026-11-29 22:40:31,0.08,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+1839,quality,2026-11-29 22:40:32,15.06,sukses,,,11,11/11 cek lolos
+1928,weather,2026-11-30 13:00:04,-0.34,sukses,336,288,288,2026-11-20 s.d. 2026-11-30; kolom cuaca fakta diperbarui untuk 242 jam
+1929,trips,2026-11-30 13:00:10,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+1930,quality,2026-11-30 13:00:11,16.68,sukses,,,11,11/11 cek lolos
+2014,weather,2026-12-01 02:26:02,0.12,sukses,336,288,288,2026-11-20 s.d. 2026-11-30; kolom cuaca fakta diperbarui untuk 255 jam
+2015,trips,2026-12-01 02:26:09,0.12,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+2016,quality,2026-12-01 02:26:10,15.83,sukses,,,11,11/11 cek lolos
+2083,weather,2026-12-01 13:00:04,-0.34,sukses,336,288,288,2026-11-21 s.d. 2026-12-01; kolom cuaca fakta diperbarui untuk 242 jam
+2084,trips,2026-12-01 13:00:11,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: ['202611']
+2085,quality,2026-12-01 13:00:12,19.86,sukses,,,11,11/11 cek lolos
+2214,weather,2026-12-02 09:53:46,4.11,gagal,,,,"JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+Traceback (most recent call last):
+  File ""/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/models.py"", line 1116, in json
+    return complexjson.loads(self.text, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/json/__init__.py"", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/json/decoder.py"", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/json/decoder.py"", line 356, in raw_decode
+    raise JSONDecodeError(""Expecting value"", s, err.value) from None
+json.decoder.JSONDecodeError:"
+2215,trips,2026-12-02 09:53:50,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: ['202611']
+2216,quality,2026-12-02 09:53:52,20.28,sukses,,,11,11/11 cek lolos
+2237,weather,2026-12-02 13:00:03,-0.26,sukses,336,288,288,2026-11-22 s.d. 2026-12-02; kolom cuaca fakta diperbarui untuk 242 jam
+2238,trips,2026-12-02 13:00:09,0.09,dilewati,0,0,0,dimuat: -; belum tersedia di S3: ['202611']
+2239,quality,2026-12-02 13:00:10,19.39,sukses,,,11,11/11 cek lolos
+2388,weather,2026-12-03 13:00:04,-0.34,sukses,336,288,288,2026-11-23 s.d. 2026-12-03; kolom cuaca fakta diperbarui untuk 242 jam
+2389,trips,2026-12-03 13:00:10,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: ['202611']
+2390,quality,2026-12-03 13:00:11,18.28,sukses,,,11,11/11 cek lolos
+2401,weather,2026-12-03 14:41:39,0.09,sukses,336,288,288,2026-11-23 s.d. 2026-12-03; kolom cuaca fakta diperbarui untuk 243 jam
+2402,trips,2026-12-03 14:41:45,0.09,dilewati,0,0,0,dimuat: -; belum tersedia di S3: ['202611']
+2403,quality,2026-12-03 14:41:47,19.03,sukses,,,11,11/11 cek lolos
+2542,weather,2026-12-04 13:00:04,-0.33,sukses,336,288,288,2026-11-24 s.d. 2026-12-04; kolom cuaca fakta diperbarui untuk 242 jam
+2543,trips,2026-12-04 13:00:11,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: ['202611']
+2544,quality,2026-12-04 13:00:13,19.72,sukses,,,11,11/11 cek lolos
+2600,weather,2026-12-04 21:58:52,0.11,sukses,336,288,288,2026-11-24 s.d. 2026-12-04; kolom cuaca fakta diperbarui untuk 250 jam
+2601,trips,2026-12-04 21:58:59,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: ['202611']
+2602,quality,2026-12-04 21:59:00,22.97,sukses,,,11,11/11 cek lolos
+2697,weather,2026-12-05 13:00:04,-0.27,sukses,336,288,288,2026-11-25 s.d. 2026-12-05; kolom cuaca fakta diperbarui untuk 242 jam
+2698,trips,2026-12-05 13:00:11,0.09,dilewati,0,0,0,dimuat: -; belum tersedia di S3: ['202611']
+2699,quality,2026-12-05 13:00:12,16.99,sukses,,,11,11/11 cek lolos
+2759,weather,2026-12-05 22:44:44,0.08,sukses,336,288,288,2026-11-25 s.d. 2026-12-05; kolom cuaca fakta diperbarui untuk 251 jam
+2760,trips,2026-12-05 22:44:51,0.08,dilewati,0,0,0,dimuat: -; belum tersedia di S3: ['202611']
+2761,quality,2026-12-05 22:44:52,18.55,sukses,,,11,11/11 cek lolos
+2851,weather,2026-12-06 13:00:04,-0.34,sukses,336,288,288,2026-11-26 s.d. 2026-12-06; kolom cuaca fakta diperbarui untuk 242 jam
+2852,trips,2026-12-06 13:00:11,0.12,dilewati,0,0,0,dimuat: -; belum tersedia di S3: ['202611']
+2853,quality,2026-12-06 13:00:13,23.1,sukses,,,11,11/11 cek lolos
+2913,weather,2026-12-06 22:45:58,0.08,sukses,336,288,288,2026-11-26 s.d. 2026-12-06; kolom cuaca fakta diperbarui untuk 251 jam
+2914,trips,2026-12-06 22:46:04,0.08,dilewati,0,0,0,dimuat: -; belum tersedia di S3: ['202611']
+2915,quality,2026-12-06 22:46:06,21.63,sukses,,,11,11/11 cek lolos
+3005,weather,2026-12-07 13:00:04,-0.33,sukses,336,288,288,2026-11-27 s.d. 2026-12-07; kolom cuaca fakta diperbarui untuk 242 jam
+3006,trips,2026-12-07 13:00:10,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: ['202611']
+3007,quality,2026-12-07 13:00:11,20.82,sukses,,,11,11/11 cek lolos
+3093,weather,2026-12-08 02:50:27,0.1,sukses,336,288,288,2026-11-27 s.d. 2026-12-07; kolom cuaca fakta diperbarui untuk 255 jam
+3094,trips,2026-12-08 02:50:34,32.17,sukses,84676,155520,155520,"dimuat: [""202611 ({'baris_mentah': 84676, 'waktu_tidak_valid': 0, 'duplikat_ride_id': 0, 'durasi_tidak_wajar': 58, 'di_luar_bulan': 0, 'baris_bersih': 84618})""]; belum tersedia di S3: -"
+3095,quality,2026-12-08 02:51:07,23.31,sukses,,,11,11/11 cek lolos
+3124,weather,2026-12-08 07:24:07,0.09,sukses,336,288,288,2026-11-27 s.d. 2026-12-07; kolom cuaca fakta diperbarui untuk 260 jam
+3125,trips,2026-12-08 07:26:33,0.09,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+3126,quality,2026-12-08 07:26:34,23.45,sukses,,,11,11/11 cek lolos
+3129,trips_ulang,2026-12-08 07:28:21,449.69,sukses,438396,639120,639120,"dimuat: [""202607 ({'baris_mentah': 109095, 'waktu_tidak_valid': 0, 'duplikat_ride_id': 0, 'durasi_tidak_wajar': 44, 'di_luar_bulan': 10, 'baris_bersih': 109041, 'missing_terisi': {'rideable_type': 0, 'member_casual': 0, 'start_station_name': 0, 'start_lat': 0, 'start_lng': 0, 'end_station_name': 0, 'end_lat': 0, 'end_lng': 0}, 'iqr_q1_menit': 4.18, 'iqr_q3_menit': 10.45, 'iqr_pagar_atas_menit': 19.84, 'outlier_iqr': 9324})"", ""202608 ({'baris_mentah': 111227, 'waktu_tidak_valid': 0, 'duplikat_ride_id': 0, 'durasi_tidak_wajar': 43, 'di_luar_bulan': 20, 'baris_bersih': 111164, 'missing_terisi': {'rideable_type': 0, 'member_casual': 0, 'start_station_name': 0, 'start_lat': 0, 'start_lng': 0, 'end_station_name': 0, 'end_lat': 0, 'end_lng': 0}, 'iqr_q1_menit': 4.29, 'iqr_q3_menit': 10.6, 'iqr_pagar_atas_menit': 20.07, 'outlier_iqr': 9569})"", ""202609 ({'baris_mentah': 106628, 'waktu_tidak_valid"
+3130,perkaya,2026-12-08 07:35:57,59.69,sukses,,,190728,190728 baris fakta diperkaya dengan fitur turunan
+3131,weather,2026-12-08 07:38:58,0.1,sukses,336,288,288,2026-11-27 s.d. 2026-12-07; kolom cuaca fakta diperbarui untuk 260 jam
+3132,trips,2026-12-08 07:39:04,0.1,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+3134,quality,2026-12-08 07:39:05,197.95,sukses,,,22,22/23 cek lolos
+3135,weather,2026-12-08 07:42:46,0.1,sukses,336,288,288,2026-11-27 s.d. 2026-12-07; kolom cuaca fakta diperbarui untuk 260 jam
+3136,trips,2026-12-08 07:42:53,0.1,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+3137,quality,2026-12-08 07:42:54,307.58,sukses,,,22,22/23 cek lolos
+3170,weather,2026-12-08 13:00:04,-0.27,sukses,336,288,288,2026-11-28 s.d. 2026-12-08; kolom cuaca fakta diperbarui untuk 242 jam
+3171,trips,2026-12-08 13:00:12,0.09,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+3172,quality,2026-12-08 13:00:13,53.64,sukses,,,11,11/11 cek lolos
+3241,weather,2026-12-09 01:41:16,287.56,gagal,,,,"QueryCanceled: canceling statement due to statement timeout
+
+Traceback (most recent call last):
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 24, in _jalankan
+    hasil = fungsi(conn)
+            ^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 134, in job_weather
+    diperbarui = load.perbarui_cuaca_fakta(conn, sampai_kini)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/load.py"", line 144, in perbarui_cuaca_fakta
+    execute_values(cur, sql, _rows(w, [""hour_ts"", ""suhu_c"", ""hujan_mm"", ""angin_kmh"",
+  File ""/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/psycopg2/extras.py"", line 1299, in execute_values
+    cur.execute(b''.join(parts))
+psycopg2.errors.QueryCanceled: canceling statement d"
+3242,trips,2026-12-09 01:46:06,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+3243,quality,2026-12-09 01:46:21,125.4,gagal,,,,"QueryCanceled: canceling statement due to statement timeout
+
+Traceback (most recent call last):
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 24, in _jalankan
+    hasil = fungsi(conn)
+            ^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 141, in job_quality
+    hasil, gagal = quality.jalankan(conn)
+                   ^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/quality.py"", line 124, in jalankan
+    cur.execute(sql)
+psycopg2.errors.QueryCanceled: canceling statement due to statement timeout
+
+"
+3290,weather,2026-12-09 13:00:04,-0.32,sukses,336,288,288,2026-11-29 s.d. 2026-12-09; kolom cuaca fakta diperbarui untuk 242 jam
+3291,trips,2026-12-09 13:03:31,0.1,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+3292,quality,2026-12-09 13:03:32,31.24,sukses,,,22,22/23 cek lolos
+3370,weather,2026-12-10 04:16:43,142.1,gagal,,,,"QueryCanceled: canceling statement due to statement timeout
+
+Traceback (most recent call last):
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 24, in _jalankan
+    hasil = fungsi(conn)
+            ^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 134, in job_weather
+    diperbarui = load.perbarui_cuaca_fakta(conn, sampai_kini)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/load.py"", line 144, in perbarui_cuaca_fakta
+    execute_values(cur, sql, _rows(w, [""hour_ts"", ""suhu_c"", ""hujan_mm"", ""angin_kmh"",
+  File ""/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/psycopg2/extras.py"", line 1299, in execute_values
+    cur.execute(b''.join(parts))
+psycopg2.errors.QueryCanceled: canceling statement d"
+3371,trips,2026-12-10 04:19:12,0.09,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+3373,quality,2026-12-10 04:19:24,124.74,gagal,,,,"QueryCanceled: canceling statement due to statement timeout
+
+Traceback (most recent call last):
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 24, in _jalankan
+    hasil = fungsi(conn)
+            ^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 141, in job_quality
+    hasil, gagal = quality.jalankan(conn)
+                   ^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/quality.py"", line 124, in jalankan
+    cur.execute(sql)
+psycopg2.errors.QueryCanceled: canceling statement due to statement timeout
+
+"
+3390,weather,2026-12-10 08:09:36,0.1,sukses,336,288,288,2026-11-29 s.d. 2026-12-09; kolom cuaca fakta diperbarui untuk 261 jam
+3391,trips,2026-12-10 08:09:45,0.1,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+3393,quality,2026-12-10 08:09:46,64.73,sukses,,,22,22/23 cek lolos
+3424,weather,2026-12-10 13:00:04,-0.32,sukses,336,288,288,2026-11-30 s.d. 2026-12-10; kolom cuaca fakta diperbarui untuk 242 jam
+3425,trips,2026-12-10 13:00:13,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+3426,quality,2026-12-10 13:00:15,51.73,sukses,,,22,22/23 cek lolos
+3547,weather,2026-12-11 13:00:04,-0.27,sukses,336,288,288,2026-12-01 s.d. 2026-12-11; kolom cuaca fakta diperbarui untuk 242 jam
+3548,trips,2026-12-11 13:00:10,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+3549,quality,2026-12-11 13:00:11,46.39,sukses,,,22,22/23 cek lolos
+3630,weather,2026-12-12 06:41:33,92.64,gagal,,,,"HTTPError: HTTP 429
+Traceback (most recent call last):
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 24, in _jalankan
+    hasil = fungsi(conn)
+            ^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 128, in job_weather
+    raw = extract.extract_etl_source3(mulai, hari_ini, today=hari_ini)  # E
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/extract.py"", line 203, in extract_etl_source3
+    df = extract_weather(start, end, today=today)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/extract.py"", line 163, in extract_weather
+    parts.append(_to_df(get_json(config.FORECAST_URL, params={
+                        ^^^^^^^^^^^^"
+3631,trips,2026-12-12 06:43:31,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+3632,quality,2026-12-12 06:44:31,131.38,gagal,,,,"QueryCanceled: canceling statement due to statement timeout
+
+Traceback (most recent call last):
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 24, in _jalankan
+    hasil = fungsi(conn)
+            ^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 141, in job_quality
+    hasil, gagal = quality.jalankan(conn)
+                   ^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/quality.py"", line 124, in jalankan
+    cur.execute(sql)
+psycopg2.errors.QueryCanceled: canceling statement due to statement timeout
+
+"
+3670,weather,2026-12-12 13:00:04,-0.36,sukses,336,288,288,2026-12-02 s.d. 2026-12-12; kolom cuaca fakta diperbarui untuk 242 jam
+3671,trips,2026-12-12 13:00:11,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+3672,quality,2026-12-12 13:00:12,49.88,sukses,,,22,22/23 cek lolos
+3751,weather,2026-12-13 05:23:36,0.11,sukses,336,288,288,2026-12-02 s.d. 2026-12-12; kolom cuaca fakta diperbarui untuk 258 jam
+3752,trips,2026-12-13 05:23:45,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+3753,quality,2026-12-13 05:23:47,66.43,sukses,,,22,22/23 cek lolos
+3801,weather,2026-12-13 13:00:04,-0.34,sukses,336,288,288,2026-12-03 s.d. 2026-12-13; kolom cuaca fakta diperbarui untuk 242 jam
+3802,trips,2026-12-13 13:00:13,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+3803,quality,2026-12-13 13:00:14,59.83,sukses,,,22,22/23 cek lolos
+3864,weather,2026-12-14 04:51:26,0.11,sukses,336,288,288,2026-12-03 s.d. 2026-12-13; kolom cuaca fakta diperbarui untuk 257 jam
+3865,trips,2026-12-14 04:51:32,0.1,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+3866,quality,2026-12-14 04:51:34,31.95,sukses,,,22,22/23 cek lolos
+3918,weather,2026-12-14 13:00:04,-0.26,sukses,336,288,288,2026-12-04 s.d. 2026-12-14; kolom cuaca fakta diperbarui untuk 242 jam
+3919,trips,2026-12-14 13:00:10,0.08,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+3920,quality,2026-12-14 13:00:11,45.55,sukses,,,22,22/23 cek lolos
+3964,potong,2026-12-14 21:18:34,132.96,gagal,,,,"QueryCanceled: canceling statement due to statement timeout
+
+Traceback (most recent call last):
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 25, in _jalankan
+    hasil = fungsi(conn)
+            ^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 245, in <lambda>
+    _jalankan(conn, ""potong"", lambda c: job_potong(c, argv[1]))
+                                        ^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 203, in job_potong
+    cur.execute(""select min(tanggal) from fact_station_30min"")
+psycopg2.errors.QueryCanceled: canceling statement due to statement timeout
+
+"
+3968,potong,2026-12-14 22:05:57,151.66,gagal,,,,"QueryCanceled: canceling statement due to statement timeout
+
+Traceback (most recent call last):
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 25, in _jalankan
+    hasil = fungsi(conn)
+            ^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 250, in <lambda>
+    _jalankan(conn, ""potong"", lambda c: job_potong(c, argv[1]))
+                                        ^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 207, in job_potong
+    cur.execute(""select station_id from dim_station order by station_id"")
+psycopg2.errors.QueryCanceled: canceling statement due to statement timeout
+
+"
+3973,potong,2026-12-14 23:03:58,178.96,gagal,,,,"QueryCanceled: canceling statement due to statement timeout
+
+Traceback (most recent call last):
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 25, in _jalankan
+    hasil = fungsi(conn)
+            ^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 272, in <lambda>
+    _jalankan(conn, ""potong"", lambda c: job_potong(c, argv[1]))
+                                        ^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 220, in job_potong
+    cur.execute(""select station_id from dim_station order by station_id"")
+psycopg2.errors.QueryCanceled: canceling statement due to statement timeout
+
+"
+3975,potong,2026-12-14 23:17:19,344.54,sukses,,,478416,dibuang 478416 baris fakta dan 2208 baris cuaca sebelum 2026-10-01
+3978,weather,2026-12-14 23:40:56,0.1,sukses,336,288,288,2026-12-04 s.d. 2026-12-14; kolom cuaca fakta diperbarui untuk 252 jam
+3979,trips,2026-12-14 23:41:03,0.1,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+3980,quality,2026-12-14 23:41:04,43.6,sukses,,,22,22/23 cek lolos
+4038,weather,2026-12-15 09:00:55,0.09,sukses,336,288,288,2026-12-04 s.d. 2026-12-14; kolom cuaca fakta diperbarui untuk 262 jam
+4039,trips,2026-12-15 09:01:00,0.09,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+4040,quality,2026-12-15 09:01:01,50.91,sukses,,,22,22/23 cek lolos
+4065,weather,2026-12-15 13:21:24,239.75,gagal,,,,"QueryCanceled: canceling statement due to statement timeout
+
+Traceback (most recent call last):
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 25, in _jalankan
+    hasil = fungsi(conn)
+            ^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 135, in job_weather
+    diperbarui = load.perbarui_cuaca_fakta(conn, sampai_kini)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/load.py"", line 144, in perbarui_cuaca_fakta
+    execute_values(cur, sql, _rows(w, [""hour_ts"", ""suhu_c"", ""hujan_mm"", ""angin_kmh"",
+  File ""/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/psycopg2/extras.py"", line 1299, in execute_values
+    cur.execute(b''.join(parts))
+psycopg2.errors.QueryCanceled: canceling statement d"
+4066,trips,2026-12-15 13:25:39,0.08,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+4162,weather,2026-12-16 09:26:57,0.09,sukses,336,288,288,2026-12-05 s.d. 2026-12-15; kolom cuaca fakta diperbarui untuk 262 jam
+4163,trips,2026-12-16 09:27:05,0.09,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+4164,quality,2026-12-16 09:27:06,28.88,sukses,,,22,22/23 cek lolos
+4182,weather,2026-12-16 13:01:00,235.09,gagal,,,,"QueryCanceled: canceling statement due to statement timeout
+
+Traceback (most recent call last):
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 25, in _jalankan
+    hasil = fungsi(conn)
+            ^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 135, in job_weather
+    diperbarui = load.perbarui_cuaca_fakta(conn, sampai_kini)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/load.py"", line 144, in perbarui_cuaca_fakta
+    execute_values(cur, sql, _rows(w, [""hour_ts"", ""suhu_c"", ""hujan_mm"", ""angin_kmh"",
+  File ""/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/psycopg2/extras.py"", line 1299, in execute_values
+    cur.execute(b''.join(parts))
+psycopg2.errors.QueryCanceled: canceling statement d"
+4183,trips,2026-12-16 13:04:59,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+4184,quality,2026-12-16 13:05:10,607.83,gagal,,,,"QueryCanceled: canceling statement due to statement timeout
+
+Traceback (most recent call last):
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 25, in _jalankan
+    hasil = fungsi(conn)
+            ^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 142, in job_quality
+    hasil, gagal = quality.jalankan(conn)
+                   ^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/quality.py"", line 125, in jalankan
+    cur.execute(sql)
+psycopg2.errors.QueryCanceled: canceling statement due to statement timeout
+
+"
+4228,weather,2026-12-17 00:22:20,0.11,sukses,336,288,288,2026-12-06 s.d. 2026-12-16; kolom cuaca fakta diperbarui untuk 253 jam
+4229,trips,2026-12-17 00:22:27,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+4230,quality,2026-12-17 00:22:29,23.22,sukses,,,22,22/23 cek lolos
+4309,weather,2026-12-17 13:02:05,276.92,gagal,,,,"QueryCanceled: canceling statement due to statement timeout
+
+Traceback (most recent call last):
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 25, in _jalankan
+    hasil = fungsi(conn)
+            ^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 135, in job_weather
+    diperbarui = load.perbarui_cuaca_fakta(conn, sampai_kini)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/load.py"", line 144, in perbarui_cuaca_fakta
+    execute_values(cur, sql, _rows(w, [""hour_ts"", ""suhu_c"", ""hujan_mm"", ""angin_kmh"",
+  File ""/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/psycopg2/extras.py"", line 1299, in execute_values
+    cur.execute(b''.join(parts))
+psycopg2.errors.QueryCanceled: canceling statement d"
+4310,trips,2026-12-17 13:06:52,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+4311,quality,2026-12-17 13:07:09,7918,sukses,,,22,22/23 cek lolos
+4326,weather,2026-12-17 20:20:46,236.84,gagal,,,,"QueryCanceled: canceling statement due to statement timeout
+
+Traceback (most recent call last):
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 25, in _jalankan
+    hasil = fungsi(conn)
+            ^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 135, in job_weather
+    diperbarui = load.perbarui_cuaca_fakta(conn, sampai_kini)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/load.py"", line 144, in perbarui_cuaca_fakta
+    execute_values(cur, sql, _rows(w, [""hour_ts"", ""suhu_c"", ""hujan_mm"", ""angin_kmh"",
+  File ""/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/psycopg2/extras.py"", line 1299, in execute_values
+    cur.execute(b''.join(parts))
+psycopg2.errors.QueryCanceled: canceling statement d"
+4327,trips,2026-12-17 20:24:49,0.1,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+4329,quality,2026-12-17 20:24:52,613.33,gagal,,,,"QueryCanceled: canceling statement due to statement timeout
+
+Traceback (most recent call last):
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 25, in _jalankan
+    hasil = fungsi(conn)
+            ^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 142, in job_quality
+    hasil, gagal = quality.jalankan(conn)
+                   ^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/quality.py"", line 125, in jalankan
+    cur.execute(sql)
+psycopg2.errors.QueryCanceled: canceling statement due to statement timeout
+
+"
+4418,weather,2026-12-18 13:01:03,228.72,gagal,,,,"QueryCanceled: canceling statement due to statement timeout
+
+Traceback (most recent call last):
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 25, in _jalankan
+    hasil = fungsi(conn)
+            ^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 135, in job_weather
+    diperbarui = load.perbarui_cuaca_fakta(conn, sampai_kini)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/load.py"", line 153, in perbarui_cuaca_fakta
+    execute_values(cur, sql, _rows(w, [""hour_ts"", ""suhu_c"", ""hujan_mm"", ""angin_kmh"",
+  File ""/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/psycopg2/extras.py"", line 1299, in execute_values
+    cur.execute(b''.join(parts))
+psycopg2.errors.QueryCanceled: canceling statement d"
+4419,trips,2026-12-18 13:04:59,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+4420,quality,2026-12-18 13:05:20,8188.1,sukses,,,22,22/23 cek lolos
+4449,weather,2026-12-18 19:56:36,188.07,gagal,,,,"QueryCanceled: canceling statement due to statement timeout
+
+Traceback (most recent call last):
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 25, in _jalankan
+    hasil = fungsi(conn)
+            ^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 135, in job_weather
+    diperbarui = load.perbarui_cuaca_fakta(conn, sampai_kini)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/load.py"", line 153, in perbarui_cuaca_fakta
+    execute_values(cur, sql, _rows(w, [""hour_ts"", ""suhu_c"", ""hujan_mm"", ""angin_kmh"",
+  File ""/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/psycopg2/extras.py"", line 1299, in execute_values
+    cur.execute(b''.join(parts))
+psycopg2.errors.QueryCanceled: canceling statement d"
+4450,trips,2026-12-18 19:59:52,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+4456,quality,2026-12-18 20:00:15,2790.27,gagal,,,,"QueryCanceled: canceling statement due to statement timeout
+
+Traceback (most recent call last):
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 25, in _jalankan
+    hasil = fungsi(conn)
+            ^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 142, in job_quality
+    hasil, gagal = quality.jalankan(conn)
+                   ^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/quality.py"", line 125, in jalankan
+    cur.execute(sql)
+psycopg2.errors.QueryCanceled: canceling statement due to statement timeout
+
+"
+4558,weather,2026-12-19 13:00:04,-0.28,sukses,336,288,288,2026-12-09 s.d. 2026-12-19; kolom cuaca fakta diperbarui untuk 242 jam
+4559,trips,2026-12-19 13:00:25,0.09,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+4592,weather,2026-12-19 19:26:03,0.09,sukses,336,288,288,2026-12-09 s.d. 2026-12-19; kolom cuaca fakta diperbarui untuk 248 jam
+4593,trips,2026-12-19 19:26:16,0.09,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+4594,quality,2026-12-19 19:26:17,23.21,sukses,,,22,22/23 cek lolos
+4705,weather,2026-12-20 13:01:16,145.79,gagal,,,,"QueryCanceled: canceling statement due to statement timeout
+
+Traceback (most recent call last):
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 25, in _jalankan
+    hasil = fungsi(conn)
+            ^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 135, in job_weather
+    diperbarui = load.perbarui_cuaca_fakta(conn, sampai_kini)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/load.py"", line 153, in perbarui_cuaca_fakta
+    execute_values(cur, sql, _rows(w, [""hour_ts"", ""suhu_c"", ""hujan_mm"", ""angin_kmh"",
+  File ""/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/psycopg2/extras.py"", line 1299, in execute_values
+    cur.execute(b''.join(parts))
+psycopg2.errors.QueryCanceled: canceling statement d"
+4706,trips,2026-12-20 13:03:45,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+4707,quality,2026-12-20 13:03:50,603.65,gagal,,,,"QueryCanceled: canceling statement due to statement timeout
+
+Traceback (most recent call last):
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 25, in _jalankan
+    hasil = fungsi(conn)
+            ^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 142, in job_quality
+    hasil, gagal = quality.jalankan(conn)
+                   ^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/quality.py"", line 125, in jalankan
+    cur.execute(sql)
+psycopg2.errors.QueryCanceled: canceling statement due to statement timeout
+
+"
+4746,weather,2026-12-20 19:31:54,0.08,sukses,336,288,288,2026-12-10 s.d. 2026-12-20; kolom cuaca fakta diperbarui untuk 248 jam
+4747,trips,2026-12-20 19:31:58,0.08,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+4748,quality,2026-12-20 19:31:59,323.16,sukses,,,22,22/23 cek lolos
+4857,weather,2026-12-21 13:00:42,358.88,gagal,,,,"QueryCanceled: canceling statement due to statement timeout
+
+Traceback (most recent call last):
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 25, in _jalankan
+    hasil = fungsi(conn)
+            ^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/run_etl.py"", line 135, in job_weather
+    diperbarui = load.perbarui_cuaca_fakta(conn, sampai_kini)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/home/runner/work/citibike-jc-pipeline/citibike-jc-pipeline/etl/load.py"", line 153, in perbarui_cuaca_fakta
+    execute_values(cur, sql, _rows(w, [""hour_ts"", ""suhu_c"", ""hujan_mm"", ""angin_kmh"",
+  File ""/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/psycopg2/extras.py"", line 1299, in execute_values
+    cur.execute(b''.join(parts))
+psycopg2.errors.QueryCanceled: canceling statement d"
+4858,trips,2026-12-21 13:06:43,0.09,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+4859,quality,2026-12-21 13:07:20,7529.72,sukses,,,22,22/23 cek lolos
+4939,weather,2026-12-21 22:40:24,0.13,sukses,336,288,288,2026-12-11 s.d. 2026-12-21; kolom cuaca fakta diperbarui untuk 251 jam
+4940,trips,2026-12-21 22:40:30,0.13,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+4941,quality,2026-12-21 22:40:31,67.9,sukses,,,22,22/23 cek lolos
+5031,weather,2026-12-22 13:00:04,-0.33,sukses,336,288,288,2026-12-12 s.d. 2026-12-22; kolom cuaca fakta diperbarui untuk 242 jam
+5032,trips,2026-12-22 13:00:10,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+5033,quality,2026-12-22 13:00:11,28.5,sukses,,,22,22/23 cek lolos
+5084,weather,2026-12-22 21:15:53,0.11,sukses,336,288,288,2026-12-12 s.d. 2026-12-22; kolom cuaca fakta diperbarui untuk 250 jam
+5085,trips,2026-12-22 21:15:59,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+5086,quality,2026-12-22 21:16:01,61.84,sukses,,,22,22/23 cek lolos
+5185,weather,2026-12-23 13:00:03,-0.25,sukses,336,288,288,2026-12-13 s.d. 2026-12-23; kolom cuaca fakta diperbarui untuk 242 jam
+5186,trips,2026-12-23 13:00:10,0.08,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+5187,quality,2026-12-23 13:00:11,160.82,sukses,,,22,22/23 cek lolos
+5237,weather,2026-12-23 20:58:17,0.1,sukses,336,288,288,2026-12-13 s.d. 2026-12-23; kolom cuaca fakta diperbarui untuk 249 jam
+5238,trips,2026-12-23 20:58:24,0.1,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+5239,quality,2026-12-23 20:58:26,40.5,sukses,,,22,22/23 cek lolos
+5339,weather,2026-12-24 13:00:04,-0.33,sukses,336,288,288,2026-12-14 s.d. 2026-12-24; kolom cuaca fakta diperbarui untuk 242 jam
+5340,trips,2026-12-24 13:00:10,0.12,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+5341,quality,2026-12-24 13:00:11,35.89,sukses,,,22,22/23 cek lolos
+5392,weather,2026-12-24 21:01:02,0.09,sukses,336,288,288,2026-12-14 s.d. 2026-12-24; kolom cuaca fakta diperbarui untuk 250 jam
+5393,trips,2026-12-24 21:01:14,0.09,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+5394,quality,2026-12-24 21:01:15,29.75,sukses,,,22,22/23 cek lolos
+5492,weather,2026-12-25 13:00:04,-0.3,sukses,336,288,288,2026-12-15 s.d. 2026-12-25; kolom cuaca fakta diperbarui untuk 242 jam
+5493,trips,2026-12-25 13:00:10,0.1,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+5494,quality,2026-12-25 13:00:12,133.4,sukses,,,22,22/23 cek lolos
+5543,weather,2026-12-25 20:58:52,0.09,sukses,336,288,288,2026-12-15 s.d. 2026-12-25; kolom cuaca fakta diperbarui untuk 249 jam
+5544,trips,2026-12-25 20:58:59,0.09,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+5545,quality,2026-12-25 20:59:00,31.61,sukses,,,22,22/23 cek lolos
+5646,weather,2026-12-26 13:00:04,-0.33,sukses,336,288,288,2026-12-16 s.d. 2026-12-26; kolom cuaca fakta diperbarui untuk 242 jam
+5647,trips,2026-12-26 13:00:11,0.11,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+5648,quality,2026-12-26 13:00:12,31.99,sukses,,,22,22/23 cek lolos
+5694,weather,2026-12-26 20:21:34,0.1,sukses,336,288,288,2026-12-16 s.d. 2026-12-26; kolom cuaca fakta diperbarui untuk 249 jam
+5695,trips,2026-12-26 20:21:41,0.1,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+5696,quality,2026-12-26 20:21:42,43.04,sukses,,,22,22/23 cek lolos
+5798,stream,2026-12-27 12:50:01,0.63,sukses,2521,108,108,"snapshot 2026-12-27 05:48:41+00:00, 108 stasiun JC/HB"
+5799,stream,2026-12-27 13:00:01,0.66,sukses,2521,108,108,"snapshot 2026-12-27 05:58:41+00:00, 108 stasiun JC/HB"
+5800,weather,2026-12-27 13:00:04,-0.3,sukses,336,288,288,2026-12-17 s.d. 2026-12-27; kolom cuaca fakta diperbarui untuk 242 jam
+5801,trips,2026-12-27 13:00:11,0.1,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+5802,quality,2026-12-27 13:00:12,30.57,sukses,,,22,22/23 cek lolos
+5803,stream,2026-12-27 13:10:01,0.7,sukses,2521,108,108,"snapshot 2026-12-27 06:08:41+00:00, 108 stasiun JC/HB"
+5804,stream,2026-12-27 13:20:01,0.57,sukses,2521,108,108,"snapshot 2026-12-27 06:18:42+00:00, 108 stasiun JC/HB"
+5805,stream,2026-12-27 13:30:01,0.54,sukses,2521,108,108,"snapshot 2026-12-27 06:28:41+00:00, 108 stasiun JC/HB"
+5806,stream,2026-12-27 13:40:01,0.57,sukses,2521,108,108,"snapshot 2026-12-27 06:38:41+00:00, 108 stasiun JC/HB"
+5807,stream,2026-12-27 13:50:01,0.59,sukses,2521,108,108,"snapshot 2026-12-27 06:48:41+00:00, 108 stasiun JC/HB"
+5808,stream,2026-12-27 14:00:01,0.57,sukses,2521,108,108,"snapshot 2026-12-27 06:58:41+00:00, 108 stasiun JC/HB"
+5809,stream,2026-12-27 14:10:01,0.84,sukses,2521,108,108,"snapshot 2026-12-27 07:08:41+00:00, 108 stasiun JC/HB"
+5810,stream,2026-12-27 14:20:01,0.69,sukses,2521,108,108,"snapshot 2026-12-27 07:18:41+00:00, 108 stasiun JC/HB"
+5811,stream,2026-12-27 14:30:01,0.64,sukses,2521,108,108,"snapshot 2026-12-27 07:28:41+00:00, 108 stasiun JC/HB"
+5812,stream,2026-12-27 14:40:01,0.55,sukses,2521,108,108,"snapshot 2026-12-27 07:38:41+00:00, 108 stasiun JC/HB"
+5813,stream,2026-12-27 14:50:01,0.65,sukses,2521,108,108,"snapshot 2026-12-27 07:48:41+00:00, 108 stasiun JC/HB"
+5814,stream,2026-12-27 14:50:34,0.53,sukses,2521,108,108,"snapshot 2026-12-27 07:49:41+00:00, 108 stasiun JC/HB"
+5815,stream,2026-12-27 15:00:01,0.39,sukses,2521,108,108,"snapshot 2026-12-27 07:58:42+00:00, 108 stasiun JC/HB"
+5816,stream,2026-12-27 15:10:01,0.69,sukses,2521,108,108,"snapshot 2026-12-27 08:08:41+00:00, 108 stasiun JC/HB"
+5817,stream,2026-12-27 15:20:01,0.41,sukses,2521,108,108,"snapshot 2026-12-27 08:18:41+00:00, 108 stasiun JC/HB"
+5818,stream,2026-12-27 15:30:01,0.42,sukses,2521,108,108,"snapshot 2026-12-27 08:28:41+00:00, 108 stasiun JC/HB"
+5819,stream,2026-12-27 15:40:01,0.39,sukses,2521,108,108,"snapshot 2026-12-27 08:38:41+00:00, 108 stasiun JC/HB"
+5820,stream,2026-12-27 15:50:01,0.38,sukses,2521,108,108,"snapshot 2026-12-27 08:48:41+00:00, 108 stasiun JC/HB"
+5821,stream,2026-12-27 16:00:01,0.47,sukses,2521,108,108,"snapshot 2026-12-27 08:58:42+00:00, 108 stasiun JC/HB"
+5822,stream,2026-12-27 16:10:01,0.57,sukses,2521,108,108,"snapshot 2026-12-27 09:08:42+00:00, 108 stasiun JC/HB"
+5823,stream,2026-12-27 16:20:01,0.43,sukses,2521,108,108,"snapshot 2026-12-27 09:18:41+00:00, 108 stasiun JC/HB"
+5824,stream,2026-12-27 16:30:01,0.4,sukses,2521,108,108,"snapshot 2026-12-27 09:28:41+00:00, 108 stasiun JC/HB"
+5825,stream,2026-12-27 16:40:01,0.42,sukses,2521,108,108,"snapshot 2026-12-27 09:38:41+00:00, 108 stasiun JC/HB"
+5826,stream,2026-12-27 16:50:01,0.38,sukses,2521,108,108,"snapshot 2026-12-27 09:48:41+00:00, 108 stasiun JC/HB"
+5827,stream,2026-12-27 17:00:01,0.48,sukses,2521,108,108,"snapshot 2026-12-27 09:58:41+00:00, 108 stasiun JC/HB"
+5828,stream,2026-12-27 17:10:01,0.6,sukses,2521,108,108,"snapshot 2026-12-27 10:08:41+00:00, 108 stasiun JC/HB"
+5829,stream,2026-12-27 17:20:01,0.45,sukses,2521,108,108,"snapshot 2026-12-27 10:18:42+00:00, 108 stasiun JC/HB"
+5830,trips_ulang,2026-12-27 17:22:47,122.32,sukses,196122,316224,316224,"dimuat: [""202610 ({'baris_mentah': 111446, 'waktu_tidak_valid': 0, 'duplikat_ride_id': 0, 'durasi_tidak_wajar': 33, 'di_luar_bulan': 0, 'baris_bersih': 111413, 'missing_terisi': {'rideable_type': 0, 'member_casual': 0, 'start_station_name': 0, 'start_lat': 0, 'start_lng': 0, 'end_station_name': 0, 'end_lat': 0, 'end_lng': 0}, 'iqr_q1_menit': 4.19, 'iqr_q3_menit': 9.83, 'iqr_pagar_atas_menit': 18.29, 'outlier_iqr': 8381})"", ""202611 ({'baris_mentah': 84676, 'waktu_tidak_valid': 0, 'duplikat_ride_id': 0, 'durasi_tidak_wajar': 58, 'di_luar_bulan': 0, 'baris_bersih': 84618, 'missing_terisi': {'rideable_type': 0, 'member_casual': 0, 'start_station_name': 0, 'start_lat': 0, 'start_lng': 0, 'end_station_name': 0, 'end_lat': 0, 'end_lng': 0}, 'iqr_q1_menit': 4.03, 'iqr_q3_menit': 9.35, 'iqr_pagar_atas_menit': 17.33, 'outlier_iqr': 6315})""]; belum tersedia di S3: -"
+5831,perkaya,2026-12-27 17:24:51,54.23,sukses,,,50760,50760 baris fakta diperkaya dengan fitur turunan
+5832,quality,2026-12-27 17:25:48,51.06,sukses,,,22,22/23 cek lolos
+5833,stream,2026-12-27 17:30:01,0.42,sukses,2521,108,108,"snapshot 2026-12-27 10:28:41+00:00, 108 stasiun JC/HB"
+5834,stream,2026-12-27 17:40:01,0.35,sukses,2521,108,108,"snapshot 2026-12-27 10:38:41+00:00, 108 stasiun JC/HB"
+5835,stream,2026-12-27 17:50:01,0.45,sukses,2521,108,108,"snapshot 2026-12-27 10:48:41+00:00, 108 stasiun JC/HB"
+5836,stream,2026-12-27 18:00:01,0.37,sukses,2521,108,108,"snapshot 2026-12-27 10:58:41+00:00, 108 stasiun JC/HB"
+5837,stream,2026-12-27 18:10:01,0.55,sukses,2521,108,108,"snapshot 2026-12-27 11:08:41+00:00, 108 stasiun JC/HB"
+5838,stream,2026-12-27 18:20:01,0.44,sukses,2521,108,108,"snapshot 2026-12-27 11:18:48+00:00, 108 stasiun JC/HB"
+5839,stream,2026-12-27 18:30:01,0.44,sukses,2521,108,108,"snapshot 2026-12-27 11:28:48+00:00, 108 stasiun JC/HB"
+5840,stream,2026-12-27 18:40:01,0.35,sukses,2521,108,108,"snapshot 2026-12-27 11:38:48+00:00, 108 stasiun JC/HB"
+5841,stream,2026-12-27 18:50:01,0.45,sukses,2521,108,108,"snapshot 2026-12-27 11:48:48+00:00, 108 stasiun JC/HB"
+5842,stream,2026-12-27 19:00:01,0.44,sukses,2521,108,108,"snapshot 2026-12-27 11:58:48+00:00, 108 stasiun JC/HB"
+5843,stream,2026-12-27 19:10:01,0.55,sukses,2521,108,108,"snapshot 2026-12-27 12:08:48+00:00, 108 stasiun JC/HB"
+5844,stream,2026-12-27 19:20:01,0.36,sukses,2521,108,108,"snapshot 2026-12-27 12:18:48+00:00, 108 stasiun JC/HB"
+5845,stream,2026-12-27 19:30:01,0.63,sukses,2521,108,108,"snapshot 2026-12-27 12:28:48+00:00, 108 stasiun JC/HB"
+5846,stream,2026-12-27 19:40:01,0.45,sukses,2521,108,108,"snapshot 2026-12-27 12:38:48+00:00, 108 stasiun JC/HB"
+5847,stream,2026-12-27 19:50:01,0.41,sukses,2521,108,108,"snapshot 2026-12-27 12:48:48+00:00, 108 stasiun JC/HB"
+5848,stream,2026-12-27 20:00:01,0.48,sukses,2521,108,108,"snapshot 2026-12-27 12:58:48+00:00, 108 stasiun JC/HB"
+5849,stream,2026-12-27 20:10:01,0.7,sukses,2521,108,108,"snapshot 2026-12-27 13:08:48+00:00, 108 stasiun JC/HB"
+5850,stream,2026-12-27 20:20:01,0.37,sukses,2521,108,108,"snapshot 2026-12-27 13:18:48+00:00, 108 stasiun JC/HB"
+5851,stream,2026-12-27 20:30:01,0.49,sukses,2521,108,108,"snapshot 2026-12-27 13:28:48+00:00, 108 stasiun JC/HB"
+5852,stream,2026-12-27 20:30:46,2.6,sukses,2521,108,108,"snapshot 2026-12-27 13:29:48+00:00, 108 stasiun JC/HB"
+5853,weather,2026-12-27 20:30:52,8.04,sukses,336,288,288,2026-12-17 s.d. 2026-12-27; kolom cuaca fakta diperbarui untuk 249 jam
+5854,trips,2026-12-27 20:31:00,0.93,dilewati,0,0,0,dimuat: -; belum tersedia di S3: -
+5855,quality,2026-12-27 20:31:01,41.95,sukses,,,22,22/23 cek lolos
+5856,stream,2026-12-27 20:40:01,2.47,sukses,2521,108,108,"snapshot 2026-12-27 13:39:48+00:00, 108 stasiun JC/HB"
+5857,stream,2026-12-27 20:50:01,2.58,sukses,2521,108,108,"snapshot 2026-12-27 13:49:48+00:00, 108 stasiun JC/HB"
+5858,stream,2026-12-27 21:00:01,2.84,sukses,2521,108,108,"snapshot 2026-12-27 13:59:48+00:00, 108 stasiun JC/HB"
+5859,stream,2026-12-27 21:10:01,2.95,sukses,2521,108,108,"snapshot 2026-12-27 14:09:48+00:00, 108 stasiun JC/HB"
+5860,stream,2026-12-27 21:20:01,2.52,sukses,2521,108,108,"snapshot 2026-12-27 14:19:49+00:00, 108 stasiun JC/HB"
+5861,stream,2026-12-27 21:30:01,3.01,sukses,2521,108,108,"snapshot 2026-12-27 14:29:48+00:00, 108 stasiun JC/HB"
+5862,stream,2026-12-27 21:40:01,2.29,sukses,2521,108,108,"snapshot 2026-12-27 14:39:48+00:00, 108 stasiun JC/HB"
+5863,stream,2026-12-27 21:50:01,2.31,sukses,2521,108,108,"snapshot 2026-12-27 14:49:50+00:00, 108 stasiun JC/HB"
+5864,stream,2026-12-27 22:00:01,2.89,sukses,2521,108,108,"snapshot 2026-12-27 14:59:49+00:00, 108 stasiun JC/HB"
+5865,stream,2026-12-27 22:10:01,3.3,sukses,2521,108,108,"snapshot 2026-12-27 15:09:49+00:00, 108 stasiun JC/HB"
+5866,stream,2026-12-27 22:20:01,2.96,sukses,2521,108,108,"snapshot 2026-12-27 15:19:48+00:00, 108 stasiun JC/HB"
+5867,stream,2026-12-27 22:30:01,2.41,sukses,2521,108,108,"snapshot 2026-12-27 15:29:48+00:00, 108 stasiun JC/HB"
+5868,stream,2026-12-27 22:40:01,2.89,sukses,2521,108,108,"snapshot 2026-12-27 15:39:50+00:00, 108 stasiun JC/HB"
+5869,stream,2026-12-27 22:50:01,2.73,sukses,2521,108,108,"snapshot 2026-12-27 15:49:49+00:00, 108 stasiun JC/HB"
+5870,stream,2026-12-27 23:00:01,2.64,sukses,2521,108,108,"snapshot 2026-12-27 15:59:48+00:00, 108 stasiun JC/HB"
+5871,stream,2026-12-27 23:10:01,2.89,sukses,2521,108,108,"snapshot 2026-12-27 16:09:48+00:00, 108 stasiun JC/HB"
+5872,stream,2026-12-27 23:20:01,2.63,sukses,2521,108,108,"snapshot 2026-12-27 16:19:49+00:00, 108 stasiun JC/HB"
+5873,stream,2026-12-27 23:30:01,2.44,sukses,2521,108,108,"snapshot 2026-12-27 16:29:49+00:00, 108 stasiun JC/HB"
+5874,stream,2026-12-27 23:40:01,2.55,sukses,2521,108,108,"snapshot 2026-12-27 16:39:49+00:00, 108 stasiun JC/HB"
+5875,stream,2026-12-27 23:50:01,2.7,sukses,2521,108,108,"snapshot 2026-12-27 16:49:49+00:00, 108 stasiun JC/HB"
+5876,stream,2026-12-28 00:00:01,2.78,sukses,2521,108,108,"snapshot 2026-12-27 16:59:49+00:00, 108 stasiun JC/HB"
+5877,stream,2026-12-28 00:10:01,2.42,sukses,2521,108,108,"snapshot 2026-12-27 17:09:48+00:00, 108 stasiun JC/HB"
+5878,stream,2026-12-28 00:20:01,2.81,sukses,2521,108,108,"snapshot 2026-12-27 17:19:48+00:00, 108 stasiun JC/HB"
+5879,stream,2026-12-28 00:30:01,2.86,sukses,2521,108,108,"snapshot 2026-12-27 17:29:48+00:00, 108 stasiun JC/HB"
+5880,stream,2026-12-28 00:40:01,2.1,sukses,2521,108,108,"snapshot 2026-12-27 17:39:48+00:00, 108 stasiun JC/HB"
+5881,stream,2026-12-28 00:50:01,2.63,sukses,2521,108,108,"snapshot 2026-12-27 17:49:49+00:00, 108 stasiun JC/HB"
+5882,stream,2026-12-28 01:00:01,3.08,sukses,2521,108,108,"snapshot 2026-12-27 17:59:49+00:00, 108 stasiun JC/HB"
+5883,stream,2026-12-28 01:10:01,2.94,sukses,2521,108,108,"snapshot 2026-12-27 18:09:50+00:00, 108 stasiun JC/HB"
+5884,stream,2026-12-28 01:20:01,2.89,sukses,2521,108,108,"snapshot 2026-12-27 18:19:48+00:00, 108 stasiun JC/HB"
+5885,stream,2026-12-28 01:30:01,2.27,sukses,2521,108,108,"snapshot 2026-12-27 18:29:49+00:00, 108 stasiun JC/HB"
+5886,stream,2026-12-28 01:40:01,2.51,sukses,2521,108,108,"snapshot 2026-12-27 18:39:49+00:00, 108 stasiun JC/HB"
+5887,stream,2026-12-28 01:50:01,2.1,sukses,2521,108,108,"snapshot 2026-12-27 18:49:49+00:00, 108 stasiun JC/HB"
+5888,stream,2026-12-28 02:00:01,2.79,sukses,2521,108,108,"snapshot 2026-12-27 18:59:50+00:00, 108 stasiun JC/HB"
+5889,stream,2026-12-28 02:10:01,2.95,sukses,2521,108,108,"snapshot 2026-12-27 19:09:48+00:00, 108 stasiun JC/HB"
+5890,stream,2026-12-28 02:10:31,1.74,dilewati,2521,0,0,snapshot 2026-12-27 19:09:48+00:00 sudah pernah diproses
+5891,stream,2026-12-28 02:20:01,2.49,sukses,2521,108,108,"snapshot 2026-12-27 19:19:49+00:00, 108 stasiun JC/HB"
+5892,stream,2026-12-28 02:30:01,2.55,sukses,2521,108,108,"snapshot 2026-12-27 19:29:49+00:00, 108 stasiun JC/HB"
+5893,stream,2026-12-28 02:40:01,2.32,sukses,2521,108,108,"snapshot 2026-12-27 19:39:49+00:00, 108 stasiun JC/HB"
+5894,stream,2026-12-28 02:50:01,2.5,sukses,2521,108,108,"snapshot 2026-12-27 19:49:49+00:00, 108 stasiun JC/HB"
+5895,stream,2026-12-28 03:00:01,2.45,sukses,2521,108,108,"snapshot 2026-12-27 19:59:49+00:00, 108 stasiun JC/HB"
+5896,stream,2026-12-28 03:10:01,2.96,sukses,2521,108,108,"snapshot 2026-12-27 20:09:49+00:00, 108 stasiun JC/HB"
+5897,stream,2026-12-28 03:20:01,2.48,sukses,2521,108,108,"snapshot 2026-12-27 20:19:49+00:00, 108 stasiun JC/HB"

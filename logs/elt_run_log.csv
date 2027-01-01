@@ -1,0 +1,183 @@
+id,job,mulai_wib,detik,status,baris_extract,baris_load,baris_transform,pesan
+2,elt_batch,2026-11-29 13:28:26,29.53,sukses,111446,111446,160704,bulan 202610
+3,elt_cuaca,2026-11-29 13:28:58,2.85,sukses,264,264,984,
+4,elt_batch,2026-11-29 13:29:02,-0.49,dilewati,,,,file 202611 belum tersedia
+6,elt_batch,2026-11-29 13:30:14,31.65,sukses,109095,109095,162192,bulan 202607
+7,elt_batch,2026-11-29 13:31:09,40.99,sukses,106628,106628,155520,bulan 202609
+8,elt_batch,2026-11-29 13:32:32,36.04,sukses,111227,111227,160704,bulan 202608
+9,elt_batch,2026-11-29 13:34:38,38.42,sukses,111446,111446,160704,bulan 202610
+11,elt_backfill_stream,2026-11-29 13:41:13,20.12,gagal,,,,KeyError: 'station_id'
+12,elt_backfill_stream,2026-11-29 13:42:08,6.05,gagal,,,,KeyError: 'station_id'
+13,elt_batch,2026-11-29 13:43:20,36.92,sukses,111446,111446,160704,bulan 202610
+14,elt_backfill_stream,2026-11-29 13:43:48,13.06,gagal,,,,KeyError: 'station_id'
+15,elt_backfill_stream,2026-11-29 13:44:41,88.67,gagal,,,,"InvalidTextRepresentation: invalid input syntax for type json
+DETAIL:  Token ""NaN"" is invalid.
+CONTEXT:  JSON data, line 1: ...: ""1"", ""last_reported"": ""1794939509"", ""name"": NaN...
+COPY gbfs_station_status, line 824581, column payload: ""{""station_id"": ""66dd5e69-0aca-11e7-82f6-3863bb44ef7c"", ""num_bikes_available"": ""4"", ""num_ebikes_avail...""
+"
+17,elt_batch,2026-11-29 13:50:17,44.91,sukses,111446,111446,160704,bulan 202610
+18,elt_batch,2026-11-29 13:51:29,35.1,sukses,111446,111446,160704,bulan 202610
+19,elt_backfill_stream,2026-11-29 13:53:53,263.56,sukses,1181628,1181628,198072,315 file
+21,elt_batch,2026-11-29 14:04:30,42.64,sukses,111446,111446,160704,bulan 202610
+164,elt_cuaca,2026-11-30 13:00:10,338.22,sukses,264,264,3216,
+165,elt_batch,2026-11-30 13:05:49,-0.41,dilewati,,,,file 202611 belum tersedia
+314,elt_cuaca,2026-12-01 13:00:12,3.13,sukses,264,264,3240,
+315,elt_batch,2026-12-01 13:00:17,-0.33,dilewati,,,,file 202611 belum tersedia
+316,elt_batch,2026-12-01 13:00:18,-0.33,dilewati,,,,file 202612 belum tersedia
+465,elt_cuaca,2026-12-02 13:00:13,3.03,sukses,264,264,3264,
+466,elt_batch,2026-12-02 13:00:17,-0.33,dilewati,,,,file 202611 belum tersedia
+467,elt_batch,2026-12-02 13:00:18,-0.33,dilewati,,,,file 202612 belum tersedia
+616,elt_cuaca,2026-12-03 13:00:13,98.02,sukses,264,264,3288,
+617,elt_batch,2026-12-03 13:01:52,-0.26,dilewati,,,,file 202611 belum tersedia
+618,elt_batch,2026-12-03 13:01:53,-0.26,dilewati,,,,file 202612 belum tersedia
+768,elt_cuaca,2026-12-04 13:00:15,3.21,sukses,264,264,3312,
+769,elt_batch,2026-12-04 13:00:19,-0.34,dilewati,,,,file 202611 belum tersedia
+770,elt_batch,2026-12-04 13:00:20,-0.34,dilewati,,,,file 202612 belum tersedia
+919,elt_cuaca,2026-12-05 13:00:22,3.06,sukses,264,264,3336,
+920,elt_batch,2026-12-05 13:00:26,-0.28,dilewati,,,,file 202611 belum tersedia
+921,elt_batch,2026-12-05 13:00:27,-0.39,dilewati,,,,file 202612 belum tersedia
+1070,elt_cuaca,2026-12-06 13:00:17,3.31,sukses,264,264,3360,
+1071,elt_batch,2026-12-06 13:00:21,-0.34,dilewati,,,,file 202611 belum tersedia
+1072,elt_batch,2026-12-06 13:00:22,-0.34,dilewati,,,,file 202612 belum tersedia
+1221,elt_cuaca,2026-12-07 13:00:17,3.09,sukses,264,264,3384,
+1222,elt_batch,2026-12-07 13:00:21,-0.31,dilewati,,,,file 202611 belum tersedia
+1223,elt_batch,2026-12-07 13:00:22,-0.31,dilewati,,,,file 202612 belum tersedia
+1373,elt_cuaca,2026-12-08 13:00:09,2.97,sukses,264,264,3408,
+1374,elt_batch,2026-12-08 13:00:13,57.52,sukses,84676,84676,155520,bulan 202611
+1375,elt_batch,2026-12-08 13:01:13,-0.26,dilewati,,,,file 202612 belum tersedia
+1524,elt_cuaca,2026-12-09 13:00:09,3.18,sukses,264,264,3912,
+1525,elt_batch,2026-12-09 13:00:14,-0.46,dilewati,,,,file 202612 belum tersedia
+1674,elt_cuaca,2026-12-10 13:00:10,3.1,sukses,264,264,3936,
+1675,elt_batch,2026-12-10 13:00:14,-0.56,dilewati,,,,file 202612 belum tersedia
+1824,elt_cuaca,2026-12-11 13:00:10,3.03,sukses,264,264,3960,
+1825,elt_batch,2026-12-11 13:00:14,-0.5,dilewati,,,,file 202612 belum tersedia
+1974,elt_cuaca,2026-12-12 13:00:09,3.04,sukses,264,264,3984,
+1975,elt_batch,2026-12-12 13:00:13,-0.57,dilewati,,,,file 202612 belum tersedia
+2111,elt_cuaca,2026-12-13 13:00:09,2.92,sukses,264,264,4008,
+2112,elt_batch,2026-12-13 13:00:13,-0.44,dilewati,,,,file 202612 belum tersedia
+2261,elt_cuaca,2026-12-14 13:00:09,3.16,sukses,264,264,4032,
+2262,elt_batch,2026-12-14 13:00:14,-0.57,dilewati,,,,file 202612 belum tersedia
+2411,elt_cuaca,2026-12-15 13:00:09,3.18,sukses,264,264,1848,
+2412,elt_batch,2026-12-15 13:00:14,-0.5,dilewati,,,,file 202612 belum tersedia
+2561,elt_cuaca,2026-12-16 13:00:09,2.97,sukses,264,264,1872,
+2562,elt_batch,2026-12-16 13:00:13,-0.49,dilewati,,,,file 202612 belum tersedia
+2712,elt_cuaca,2026-12-17 13:00:10,3.18,sukses,264,264,1896,
+2713,elt_batch,2026-12-17 13:00:14,-0.52,dilewati,,,,file 202612 belum tersedia
+2861,elt_cuaca,2026-12-18 13:00:09,3.09,sukses,264,264,1920,
+2862,elt_batch,2026-12-18 13:00:14,-0.55,dilewati,,,,file 202612 belum tersedia
+3011,elt_cuaca,2026-12-19 13:00:10,3.04,sukses,264,264,1944,
+3012,elt_batch,2026-12-19 13:00:14,-0.55,dilewati,,,,file 202612 belum tersedia
+3161,elt_cuaca,2026-12-20 13:00:09,3.09,sukses,264,264,1968,
+3162,elt_batch,2026-12-20 13:00:13,-0.5,dilewati,,,,file 202612 belum tersedia
+3312,elt_cuaca,2026-12-21 13:00:09,2.97,sukses,264,264,1992,
+3313,elt_batch,2026-12-21 13:00:13,-0.5,dilewati,,,,file 202612 belum tersedia
+3462,elt_cuaca,2026-12-22 13:00:09,3.04,sukses,264,264,2016,
+3463,elt_batch,2026-12-22 13:00:13,-0.48,dilewati,,,,file 202612 belum tersedia
+3612,elt_cuaca,2026-12-23 13:00:09,2.98,sukses,264,264,2040,
+3613,elt_batch,2026-12-23 13:00:13,-0.47,dilewati,,,,file 202612 belum tersedia
+3762,elt_cuaca,2026-12-24 13:00:10,3.16,sukses,264,264,2064,
+3763,elt_batch,2026-12-24 13:00:15,-0.56,dilewati,,,,file 202612 belum tersedia
+3913,elt_cuaca,2026-12-25 13:00:10,3.02,sukses,264,264,2088,
+3914,elt_batch,2026-12-25 13:00:14,-0.5,dilewati,,,,file 202612 belum tersedia
+4063,elt_cuaca,2026-12-26 13:00:10,3.03,sukses,264,264,2112,
+4064,elt_batch,2026-12-26 13:00:14,-0.56,dilewati,,,,file 202612 belum tersedia
+4204,elt_stream,2026-12-27 11:40:01,8.44,sukses,109,109,1296,snapshot 1798346321
+4205,elt_stream,2026-12-27 11:50:01,7.55,sukses,109,109,1296,snapshot 1798346921
+4206,elt_stream,2026-12-27 12:00:01,7.29,sukses,109,109,1188,snapshot 1798347521
+4207,elt_stream,2026-12-27 12:10:01,7.25,sukses,109,109,1296,snapshot 1798348121
+4208,elt_stream,2026-12-27 12:20:01,7.2,sukses,109,109,1296,snapshot 1798348721
+4209,elt_stream,2026-12-27 12:30:01,7.25,sukses,109,109,1188,snapshot 1798349321
+4210,elt_stream,2026-12-27 12:40:01,7.43,sukses,109,109,1296,snapshot 1798349921
+4211,elt_stream,2026-12-27 12:50:01,7.25,sukses,109,109,1296,snapshot 1798350521
+4212,elt_stream,2026-12-27 13:00:01,7.54,sukses,109,109,1188,snapshot 1798351121
+4213,elt_cuaca,2026-12-27 13:00:09,2.91,sukses,264,264,2136,
+4214,elt_batch,2026-12-27 13:00:13,-0.46,dilewati,,,,file 202612 belum tersedia
+4215,elt_stream,2026-12-27 13:10:01,7.19,sukses,109,109,1296,snapshot 1798351721
+4216,elt_stream,2026-12-27 13:20:01,7.01,sukses,109,109,1296,snapshot 1798352322
+4217,elt_stream,2026-12-27 13:30:01,7.69,sukses,109,109,1188,snapshot 1798352921
+4218,elt_stream,2026-12-27 13:40:01,7.44,sukses,109,109,1296,snapshot 1798353521
+4219,elt_stream,2026-12-27 13:50:01,7.67,sukses,109,109,1296,snapshot 1798354121
+4220,elt_stream,2026-12-27 14:00:01,7.21,sukses,109,109,1188,snapshot 1798354721
+4221,elt_stream,2026-12-27 14:10:01,7.85,sukses,109,109,1296,snapshot 1798355321
+4222,elt_stream,2026-12-27 14:20:01,7.21,sukses,109,109,1296,snapshot 1798355921
+4223,elt_stream,2026-12-27 14:30:01,7.8,sukses,109,109,1188,snapshot 1798356521
+4224,elt_stream,2026-12-27 14:40:01,7.03,sukses,109,109,1296,snapshot 1798357121
+4225,elt_stream,2026-12-27 14:50:01,6.98,sukses,109,109,1296,snapshot 1798357721
+4226,elt_stream,2026-12-27 15:00:01,7.34,sukses,109,109,1188,snapshot 1798358322
+4227,elt_stream,2026-12-27 15:10:01,7.37,sukses,109,109,1296,snapshot 1798358981
+4228,elt_stream,2026-12-27 15:20:01,7.6,sukses,109,109,1296,snapshot 1798359581
+4229,elt_stream,2026-12-27 15:30:01,7.41,sukses,109,109,1188,snapshot 1798360181
+4230,elt_stream,2026-12-27 15:40:01,7.42,sukses,109,109,1296,snapshot 1798360721
+4231,elt_stream,2026-12-27 15:40:37,4.7,sukses,109,109,1296,snapshot 1798360782
+4232,elt_stream,2026-12-27 15:50:01,8.01,sukses,109,109,1296,snapshot 1798361382
+4233,elt_stream,2026-12-27 16:00:01,7.52,sukses,109,109,1188,snapshot 1798361982
+4234,elt_stream,2026-12-27 16:10:01,7.33,sukses,109,109,1296,snapshot 1798362581
+4235,elt_stream,2026-12-27 16:20:01,8.17,sukses,109,109,1296,snapshot 1798363181
+4236,elt_stream,2026-12-27 16:30:01,7.8,sukses,109,109,1188,snapshot 1798363781
+4237,elt_stream,2026-12-27 16:40:01,7.59,sukses,109,109,1296,snapshot 1798364381
+4238,elt_stream,2026-12-27 16:50:01,7.5,sukses,109,109,1296,snapshot 1798364981
+4239,elt_stream,2026-12-27 17:00:01,7.68,sukses,109,109,1188,snapshot 1798365581
+4240,elt_stream,2026-12-27 17:10:01,7.28,sukses,109,109,1296,snapshot 1798366181
+4241,elt_stream,2026-12-27 17:20:01,7.12,sukses,109,109,1296,snapshot 1798366722
+4242,elt_stream,2026-12-27 17:30:01,10.86,sukses,109,109,1188,snapshot 1798367383
+4243,elt_stream,2026-12-27 17:40:01,9.67,sukses,109,109,1296,snapshot 1798367982
+4244,elt_stream,2026-12-27 17:50:01,7.93,sukses,109,109,1296,snapshot 1798368581
+4245,elt_stream,2026-12-27 18:00:01,7.38,sukses,109,109,1188,snapshot 1798369182
+4246,elt_stream,2026-12-27 18:10:01,7.93,sukses,109,109,1296,snapshot 1798369781
+4247,elt_stream,2026-12-27 18:20:01,8.5,sukses,109,109,1296,snapshot 1798370388
+4248,elt_stream,2026-12-27 18:30:01,8.41,sukses,109,109,1188,snapshot 1798370988
+4249,elt_stream,2026-12-27 18:40:01,8.66,sukses,109,109,1296,snapshot 1798371588
+4250,elt_stream,2026-12-27 18:50:01,8.18,sukses,109,109,1296,snapshot 1798372188
+4251,elt_stream,2026-12-27 19:00:01,7.99,sukses,109,109,1188,snapshot 1798372790
+4252,elt_stream,2026-12-27 19:10:01,8.57,sukses,109,109,1296,snapshot 1798373388
+4253,elt_stream,2026-12-27 19:20:01,8,sukses,109,109,1296,snapshot 1798373989
+4254,elt_stream,2026-12-27 19:30:01,7.74,sukses,109,109,1188,snapshot 1798374588
+4255,elt_stream,2026-12-27 19:40:01,7.87,sukses,109,109,1296,snapshot 1798375188
+4256,elt_stream,2026-12-27 19:50:01,8.22,sukses,109,109,1296,snapshot 1798375789
+4257,elt_stream,2026-12-27 20:00:01,8.57,sukses,109,109,1188,snapshot 1798376388
+4258,elt_stream,2026-12-27 20:10:01,7.46,sukses,109,109,1296,snapshot 1798376988
+4259,elt_stream,2026-12-27 20:20:01,7.71,sukses,109,109,1296,snapshot 1798377588
+4260,elt_stream,2026-12-27 20:30:01,7.74,sukses,109,109,1188,snapshot 1798378188
+4261,elt_stream,2026-12-27 20:40:01,7.7,sukses,109,109,1296,snapshot 1798378788
+4262,elt_stream,2026-12-27 20:50:01,7.81,sukses,109,109,1296,snapshot 1798379388
+4263,elt_stream,2026-12-27 21:00:01,8.35,sukses,109,109,1188,snapshot 1798379988
+4264,elt_stream,2026-12-27 21:10:01,8.37,sukses,109,109,1296,snapshot 1798380588
+4265,elt_stream,2026-12-27 21:20:01,7.63,sukses,109,109,1296,snapshot 1798381189
+4266,elt_stream,2026-12-27 21:20:35,5.56,sukses,109,109,1296,snapshot 1798381189
+4267,elt_stream,2026-12-27 21:30:01,8.29,sukses,109,109,1188,snapshot 1798381728
+4268,elt_stream,2026-12-27 21:40:01,8.88,sukses,109,109,1296,snapshot 1798382330
+4269,elt_stream,2026-12-27 21:50:01,8.66,sukses,109,109,1296,snapshot 1798382928
+4270,elt_stream,2026-12-27 22:00:01,8.74,sukses,109,109,1188,snapshot 1798383529
+4271,elt_stream,2026-12-27 22:10:01,7.9,sukses,109,109,1296,snapshot 1798384128
+4272,elt_stream,2026-12-27 22:20:01,7.92,sukses,109,109,1296,snapshot 1798384729
+4273,elt_stream,2026-12-27 22:30:01,8.5,sukses,109,109,1188,snapshot 1798385329
+4274,elt_stream,2026-12-27 22:40:01,8.15,sukses,109,109,1296,snapshot 1798385928
+4275,elt_stream,2026-12-27 22:50:01,8.24,sukses,109,109,1296,snapshot 1798386529
+4276,elt_stream,2026-12-27 23:00:01,8.19,sukses,109,109,1188,snapshot 1798387129
+4277,elt_stream,2026-12-27 23:10:01,8.07,sukses,109,109,1296,snapshot 1798387729
+4278,elt_stream,2026-12-27 23:20:01,8.2,sukses,109,109,1296,snapshot 1798388329
+4279,elt_stream,2026-12-27 23:30:01,8.45,sukses,109,109,1188,snapshot 1798388929
+4280,elt_stream,2026-12-27 23:40:01,8.29,sukses,109,109,1296,snapshot 1798389529
+4281,elt_stream,2026-12-27 23:50:01,8.25,sukses,109,109,1296,snapshot 1798390129
+4282,elt_stream,2026-12-28 00:00:01,10.38,sukses,109,109,1188,snapshot 1798390729
+4283,elt_stream,2026-12-28 00:10:01,7.73,sukses,109,109,1296,snapshot 1798391328
+4284,elt_stream,2026-12-28 00:20:01,7.71,sukses,109,109,1296,snapshot 1798391928
+4285,elt_stream,2026-12-28 00:30:01,8.18,sukses,109,109,1188,snapshot 1798392528
+4286,elt_stream,2026-12-28 00:40:01,8.11,sukses,109,109,1296,snapshot 1798393129
+4287,elt_stream,2026-12-28 00:50:01,8.1,sukses,109,109,1296,snapshot 1798393729
+4288,elt_stream,2026-12-28 01:00:01,8.86,sukses,109,109,1188,snapshot 1798394329
+4289,elt_stream,2026-12-28 01:10:01,8.35,sukses,109,109,1296,snapshot 1798394929
+4290,elt_stream,2026-12-28 01:20:01,8.29,sukses,109,109,1296,snapshot 1798395529
+4291,elt_stream,2026-12-28 01:30:01,8.18,sukses,109,109,1188,snapshot 1798396189
+4292,elt_stream,2026-12-28 01:40:01,8.19,sukses,109,109,1296,snapshot 1798396789
+4293,elt_stream,2026-12-28 01:50:01,8.52,sukses,109,109,1296,snapshot 1798397389
+4294,elt_stream,2026-12-28 02:00:01,9.42,sukses,109,109,1188,snapshot 1798397928
+4295,elt_stream,2026-12-28 02:10:01,8.3,sukses,109,109,1296,snapshot 1798398588
+4296,elt_stream,2026-12-28 02:20:01,8.19,sukses,109,109,1296,snapshot 1798399189
+4297,elt_stream,2026-12-28 02:30:01,9.27,sukses,109,109,1188,snapshot 1798399789
+4298,elt_stream,2026-12-28 02:40:01,8.69,sukses,109,109,1296,snapshot 1798400389
+4299,elt_stream,2026-12-28 02:50:01,8.39,sukses,109,109,1296,snapshot 1798400989
+4300,elt_stream,2026-12-28 03:00:01,9.06,sukses,109,109,1188,snapshot 1798401589
+4301,elt_stream,2026-12-28 03:00:48,7.43,sukses,109,109,1188,snapshot 1798401589
+4302,elt_stream,2026-12-28 03:10:01,7.87,sukses,109,109,1296,snapshot 1798402189
+4303,elt_stream,2026-12-28 03:20:01,7.71,sukses,109,109,1296,snapshot 1798402789

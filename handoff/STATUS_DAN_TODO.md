@@ -5,10 +5,10 @@
 - Dashboard Looker ETL dan ELT: judul bergaya temuan, kartu KPI 2-5 (14 hari terakhir + pembanding), kontrol granularitas Harian/Mingguan/Bulanan (parameter "Granularitas Waktu" + field "Tanggal (Granular)").
 - ML (`ml/latih_model.py`, workflow `ml.yml`): model sama (HistGradientBoosting) dilatih dari ETL dan ELT; hasil di tabel `ml_hasil` (ETL: `public.ml_hasil`, ELT: `elt.ml_hasil`). Lihat `handoff/HASIL_ANGKA.md`.
 - Eksperimen ETL vs ELT terkontrol (`eksperimen/bandingkan.py`, workflow `eksperimen.yml`, PostgreSQL lokal di runner): 4 skala x 3 ulangan, hasil di `eksperimen/hasil/ringkasan.csv`.
-- Paket demo data baru (`demo/`, workflow `demo-data.yml`): file dummy 200 baris, pemuat ETL/ELT lewat jalur asli, pembersih, dry-run. Hanya dry-run lokal yang diuji.
+- Paket peragaan (`demo/`, workflow `demo-data.yml`), dirombak 1 Jan 2027: upload .csv ke `demo/data/` memuat data dummy (1.010 baris, 20-21 Jan 2027), menghapusnya membersihkan. Lolos uji di PostgreSQL lokal; belum pernah dijalankan di GitHub/Supabase.
 
 ## BELUM dikerjakan / belum teruji (urut prioritas)
-1. Uji live demo ke DB asli di jam sepi (aksi `muat`, cek dashboard, lalu `bersihkan`; WAJIB bersihkan sebelum 1 Jan agar file Desember asli tidak dilewati). Setelah itu pastikan jumlah baris fakta kembali seperti semula.
+1. Uji peragaan di GitHub setelah push: upload, cek dashboard ETL dan ELT (+1.000 trip), hapus file, pastikan total kembali.
 2. Dashboard pembanding ke-3 (Looker Studio): sumber = Google Sheet berisi (a) hasil eksperimen terkontrol, (b) statistik log produksi, (c) metrik ML. Perlu pengguna membagikan akses Sheet/Looker. Beri label dua sumber: "Eksperimen terkontrol (data real, DB terisolasi)" dan "Produksi (warehouse Supabase)". Sertakan kesimpulan "mana lebih baik" per beban kerja + batasan.
 3. Perbaikan dashboard sesuai Section 8: histogram % slot kosong per stasiun, grafik stasiun mengikuti filter Tanggal/Tipe Hari/Wilayah (tambah kolom tanggal/tipe hari ke view stasiun), halaman 2 "Analisis Detail", catatan alasan sumber ETL vs ELT, label "Data Terakhir Masuk (waktu New York)" + kartu "Snapshot terakhir (WIB)", pembanding kartu Trip Keluar, screenshot pengaturan koneksi, screenshot semua halaman, >=3 insight.
 4. Laporan PDF 20-40 halaman `TUBES_BIGDATA_101032300076_101032300181.pdf` (12 bagian, diagram arsitektur 6 komponen, pembagian kontribusi, lampiran, pengakuan penggunaan AI).

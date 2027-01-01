@@ -1,0 +1,106 @@
+id,sumber,file_raw,baris,kolom,ukuran_bytes,mulai_wib,durasi_detik
+1,Open-Meteo cuaca 2026-11-27..2026-12-07,data/raw/etl/weather/cuaca_2026-11-27_2026-12-07.csv,336,5,14116,2026-12-08 07:24:07,140.1
+4,Trip data S3 202607,data/raw/etl/trips/JC-202607-citibike-tripdata.csv.zip,109095,13,3878108,2026-12-08 07:28:22,0.45
+5,Trip data S3 202608,data/raw/etl/trips/JC-202608-citibike-tripdata.csv.zip,111227,13,3994745,2026-12-08 07:29:09,0.37
+6,Trip data S3 202609,data/raw/etl/trips/JC-202609-citibike-tripdata.csv.zip,106628,13,3713499,2026-12-08 07:29:56,0.43
+7,Trip data S3 202610,data/raw/etl/trips/JC-202610-citibike-tripdata.zip,111446,13,4599971,2026-12-08 07:34:09,0.4
+8,Open-Meteo cuaca 2026-11-27..2026-12-07,data/raw/etl/weather/cuaca_2026-11-27_2026-12-07.csv,336,5,14115,2026-12-08 07:38:59,0.8
+9,Open-Meteo cuaca 2026-11-27..2026-12-07,data/raw/etl/weather/cuaca_2026-11-27_2026-12-07.csv,336,5,14115,2026-12-08 07:42:47,0.87
+20,Open-Meteo cuaca 2026-11-28..2026-12-08,data/raw/etl/weather/cuaca_2026-11-28_2026-12-08.csv,336,5,14078,2026-12-08 13:00:04,0.79
+49,Open-Meteo cuaca 2026-11-28..2026-12-08,data/raw/etl/weather/cuaca_2026-11-28_2026-12-08.csv,336,5,14071,2026-12-09 01:42:06,0.53
+76,Open-Meteo cuaca 2026-11-29..2026-12-09,data/raw/etl/weather/cuaca_2026-11-29_2026-12-09.csv,336,5,14009,2026-12-09 13:00:04,200.92
+109,Open-Meteo cuaca 2026-11-29..2026-12-09,data/raw/etl/weather/cuaca_2026-11-29_2026-12-09.csv,336,5,14008,2026-12-10 04:16:52,0.75
+120,Open-Meteo cuaca 2026-11-29..2026-12-09,data/raw/etl/weather/cuaca_2026-11-29_2026-12-09.csv,336,5,14010,2026-12-10 08:09:36,1.22
+133,Open-Meteo cuaca 2026-11-30..2026-12-10,data/raw/etl/weather/cuaca_2026-11-30_2026-12-10.csv,336,5,14015,2026-12-10 13:00:04,0.66
+190,Open-Meteo cuaca 2026-12-01..2026-12-11,data/raw/etl/weather/cuaca_2026-12-01_2026-12-11.csv,336,5,14004,2026-12-11 13:00:04,0.79
+245,Open-Meteo cuaca 2026-12-02..2026-12-12,data/raw/etl/weather/cuaca_2026-12-02_2026-12-12.csv,336,5,14054,2026-12-12 13:00:05,0.57
+284,Open-Meteo cuaca 2026-12-02..2026-12-12,data/raw/etl/weather/cuaca_2026-12-02_2026-12-12.csv,336,5,14044,2026-12-13 05:23:37,0.48
+301,Open-Meteo cuaca 2026-12-03..2026-12-13,data/raw/etl/weather/cuaca_2026-12-03_2026-12-13.csv,336,5,14063,2026-12-13 13:00:05,0.51
+338,Open-Meteo cuaca 2026-12-03..2026-12-13,data/raw/etl/weather/cuaca_2026-12-03_2026-12-13.csv,336,5,14069,2026-12-14 04:51:26,0.67
+359,Open-Meteo cuaca 2026-12-04..2026-12-14,data/raw/etl/weather/cuaca_2026-12-04_2026-12-14.csv,336,5,14110,2026-12-14 13:00:04,0.76
+386,Open-Meteo cuaca 2026-12-04..2026-12-14,data/raw/etl/weather/cuaca_2026-12-04_2026-12-14.csv,336,5,14105,2026-12-14 23:40:57,0.82
+407,Open-Meteo cuaca 2026-12-04..2026-12-14,data/raw/etl/weather/cuaca_2026-12-04_2026-12-14.csv,336,5,14107,2026-12-15 09:00:55,0.83
+420,Open-Meteo cuaca 2026-12-05..2026-12-15,data/raw/etl/weather/cuaca_2026-12-05_2026-12-15.csv,336,5,14086,2026-12-15 13:21:25,95.89
+464,Open-Meteo cuaca 2026-12-05..2026-12-15,data/raw/etl/weather/cuaca_2026-12-05_2026-12-15.csv,336,5,14087,2026-12-16 09:26:58,0.81
+471,Open-Meteo cuaca 2026-12-06..2026-12-16,data/raw/etl/weather/cuaca_2026-12-06_2026-12-16.csv,336,5,14028,2026-12-16 13:01:01,95.62
+500,Open-Meteo cuaca 2026-12-06..2026-12-16,data/raw/etl/weather/cuaca_2026-12-06_2026-12-16.csv,336,5,14025,2026-12-17 00:22:20,0.54
+531,Open-Meteo cuaca 2026-12-07..2026-12-17,data/raw/etl/weather/cuaca_2026-12-07_2026-12-17.csv,336,5,13998,2026-12-17 13:02:06,95.61
+544,Open-Meteo cuaca 2026-12-07..2026-12-17,data/raw/etl/weather/cuaca_2026-12-07_2026-12-17.csv,336,5,14002,2026-12-17 20:20:54,0.72
+581,Open-Meteo cuaca 2026-12-08..2026-12-18,data/raw/etl/weather/cuaca_2026-12-08_2026-12-18.csv,336,5,13961,2026-12-18 13:01:08,95.59
+592,Open-Meteo cuaca 2026-12-08..2026-12-18,data/raw/etl/weather/cuaca_2026-12-08_2026-12-18.csv,336,5,13961,2026-12-18 19:57:01,0.48
+633,Open-Meteo cuaca 2026-12-09..2026-12-19,data/raw/etl/weather/cuaca_2026-12-09_2026-12-19.csv,336,5,13981,2026-12-19 13:00:04,0.71
+646,Open-Meteo cuaca 2026-12-09..2026-12-19,data/raw/etl/weather/cuaca_2026-12-09_2026-12-19.csv,336,5,13982,2026-12-19 19:26:04,0.72
+689,Open-Meteo cuaca 2026-12-10..2026-12-20,data/raw/etl/weather/cuaca_2026-12-10_2026-12-20.csv,336,5,13997,2026-12-20 13:01:34,0.47
+706,Open-Meteo cuaca 2026-12-10..2026-12-20,data/raw/etl/weather/cuaca_2026-12-10_2026-12-20.csv,336,5,13998,2026-12-20 19:31:54,0.76
+747,Open-Meteo cuaca 2026-12-11..2026-12-21,data/raw/etl/weather/cuaca_2026-12-11_2026-12-21.csv,336,5,14027,2026-12-21 13:00:43,95.85
+766,Open-Meteo cuaca 2026-12-11..2026-12-21,data/raw/etl/weather/cuaca_2026-12-11_2026-12-21.csv,336,5,14029,2026-12-21 22:40:25,0.48
+801,Open-Meteo cuaca 2026-12-12..2026-12-22,data/raw/etl/weather/cuaca_2026-12-12_2026-12-22.csv,336,5,14063,2026-12-22 13:00:04,0.53
+822,Open-Meteo cuaca 2026-12-12..2026-12-22,data/raw/etl/weather/cuaca_2026-12-12_2026-12-22.csv,336,5,14055,2026-12-22 21:15:53,0.65
+859,Open-Meteo cuaca 2026-12-13..2026-12-23,data/raw/etl/weather/cuaca_2026-12-13_2026-12-23.csv,336,5,14085,2026-12-23 13:00:03,0.77
+880,Open-Meteo cuaca 2026-12-13..2026-12-23,data/raw/etl/weather/cuaca_2026-12-13_2026-12-23.csv,336,5,14083,2026-12-23 20:58:17,1.58
+917,Open-Meteo cuaca 2026-12-14..2026-12-24,data/raw/etl/weather/cuaca_2026-12-14_2026-12-24.csv,336,5,14061,2026-12-24 13:00:04,0.49
+938,Open-Meteo cuaca 2026-12-14..2026-12-24,data/raw/etl/weather/cuaca_2026-12-14_2026-12-24.csv,336,5,14067,2026-12-24 21:01:03,0.72
+977,Open-Meteo cuaca 2026-12-15..2026-12-25,data/raw/etl/weather/cuaca_2026-12-15_2026-12-25.csv,336,5,14039,2026-12-25 13:00:04,0.72
+996,Open-Meteo cuaca 2026-12-15..2026-12-25,data/raw/etl/weather/cuaca_2026-12-15_2026-12-25.csv,336,5,14039,2026-12-25 20:58:52,0.74
+1035,Open-Meteo cuaca 2026-12-16..2026-12-26,data/raw/etl/weather/cuaca_2026-12-16_2026-12-26.csv,336,5,13997,2026-12-26 13:00:04,0.55
+1054,Open-Meteo cuaca 2026-12-16..2026-12-26,data/raw/etl/weather/cuaca_2026-12-16_2026-12-26.csv,336,5,14004,2026-12-26 20:21:34,0.74
+1073,GBFS station_information,data/raw/etl/gbfs/station_information_20261226_21.json.gz,2521,9,115157,2026-12-27 04:10:01,1.19
+1074,GBFS station_status,data/raw/etl/gbfs/station_status_20261226_21_1798319380.json.gz,2521,13,69490,2026-12-27 04:10:01,1.19
+1075,GBFS station_information,data/raw/etl/gbfs/station_information_20261226_22.json.gz,2521,9,115320,2026-12-27 05:10:01,0.96
+1076,GBFS station_status,data/raw/etl/gbfs/station_status_20261226_22_1798322981.json.gz,2521,13,69445,2026-12-27 05:10:01,0.96
+1077,GBFS station_information,data/raw/etl/gbfs/station_information_20261226_23.json.gz,2521,9,115297,2026-12-27 06:10:01,1.04
+1078,GBFS station_status,data/raw/etl/gbfs/station_status_20261226_23_1798326581.json.gz,2521,13,69626,2026-12-27 06:10:01,1.05
+1079,GBFS station_information,data/raw/etl/gbfs/station_information_20261227_00.json.gz,2521,9,115383,2026-12-27 07:10:01,0.41
+1080,GBFS station_status,data/raw/etl/gbfs/station_status_20261227_00_1798330181.json.gz,2521,13,69457,2026-12-27 07:10:01,0.42
+1081,GBFS station_information,data/raw/etl/gbfs/station_information_20261227_01.json.gz,2521,9,115520,2026-12-27 08:10:01,0.52
+1082,GBFS station_status,data/raw/etl/gbfs/station_status_20261227_01_1798333781.json.gz,2521,13,69496,2026-12-27 08:10:01,0.52
+1083,GBFS station_information,data/raw/etl/gbfs/station_information_20261227_02.json.gz,2521,9,115460,2026-12-27 09:10:01,0.81
+1084,GBFS station_status,data/raw/etl/gbfs/station_status_20261227_02_1798337381.json.gz,2521,13,69436,2026-12-27 09:10:01,0.82
+1085,GBFS station_information,data/raw/etl/gbfs/station_information_20261227_02.json.gz,2521,9,115460,2026-12-27 09:10:37,0.6
+1086,GBFS station_status,data/raw/etl/gbfs/station_status_20261227_02_1798337381.json.gz,2521,13,69436,2026-12-27 09:10:37,0.61
+1087,GBFS station_information,data/raw/etl/gbfs/station_information_20261227_03.json.gz,2521,9,115259,2026-12-27 10:10:01,0.57
+1088,GBFS station_status,data/raw/etl/gbfs/station_status_20261227_03_1798340921.json.gz,2521,13,69440,2026-12-27 10:10:01,0.57
+1089,GBFS station_information,data/raw/etl/gbfs/station_information_20261227_04.json.gz,2521,9,115359,2026-12-27 11:10:01,0.57
+1090,GBFS station_status,data/raw/etl/gbfs/station_status_20261227_04_1798344521.json.gz,2521,13,69554,2026-12-27 11:10:01,0.57
+1091,GBFS station_information,data/raw/etl/gbfs/station_information_20261227_05.json.gz,2521,9,115317,2026-12-27 12:10:01,0.64
+1092,GBFS station_status,data/raw/etl/gbfs/station_status_20261227_05_1798348121.json.gz,2521,13,69503,2026-12-27 12:10:01,0.65
+1093,Open-Meteo cuaca 2026-12-17..2026-12-27,data/raw/etl/weather/cuaca_2026-12-17_2026-12-27.csv,336,5,14007,2026-12-27 13:00:04,0.64
+1094,GBFS station_information,data/raw/etl/gbfs/station_information_20261227_06.json.gz,2521,9,115154,2026-12-27 13:10:01,0.57
+1095,GBFS station_status,data/raw/etl/gbfs/station_status_20261227_06_1798351721.json.gz,2521,13,69429,2026-12-27 13:10:01,0.57
+1096,GBFS station_information,data/raw/etl/gbfs/station_information_20261227_07.json.gz,2521,9,115385,2026-12-27 14:10:01,0.71
+1097,GBFS station_status,data/raw/etl/gbfs/station_status_20261227_07_1798355321.json.gz,2521,13,69579,2026-12-27 14:10:01,0.71
+1098,GBFS station_information,data/raw/etl/gbfs/station_information_20261227_07.json.gz,2521,9,115320,2026-12-27 14:50:34,0.39
+1099,GBFS station_status,data/raw/etl/gbfs/station_status_20261227_07_1798357781.json.gz,2521,13,69486,2026-12-27 14:50:34,0.39
+1100,GBFS station_information,data/raw/etl/gbfs/station_information_20261227_08.json.gz,2521,9,115176,2026-12-27 15:10:01,0.54
+1101,GBFS station_status,data/raw/etl/gbfs/station_status_20261227_08_1798358921.json.gz,2521,13,69406,2026-12-27 15:10:01,0.55
+1102,GBFS station_information,data/raw/etl/gbfs/station_information_20261227_09.json.gz,2521,9,115370,2026-12-27 16:10:01,0.42
+1103,GBFS station_status,data/raw/etl/gbfs/station_status_20261227_09_1798362522.json.gz,2521,13,69367,2026-12-27 16:10:01,0.43
+1104,GBFS station_information,data/raw/etl/gbfs/station_information_20261227_10.json.gz,2521,9,115335,2026-12-27 17:10:01,0.46
+1105,GBFS station_status,data/raw/etl/gbfs/station_status_20261227_10_1798366121.json.gz,2521,13,69367,2026-12-27 17:10:01,0.46
+1106,Trip data S3 202610,data/raw/etl/trips/JC-202610-citibike-tripdata.zip,111446,13,4599971,2026-12-27 17:22:48,0.47
+1107,Trip data S3 202611,data/raw/etl/trips/JC-202611-citibike-tripdata.zip,84676,13,3383434,2026-12-27 17:23:49,0.36
+1108,GBFS station_information,data/raw/etl/gbfs/station_information_20261227_11.json.gz,2521,9,115343,2026-12-27 18:10:01,0.41
+1109,GBFS station_status,data/raw/etl/gbfs/station_status_20261227_11_1798369721.json.gz,2521,13,69547,2026-12-27 18:10:01,0.41
+1110,GBFS station_information,data/raw/etl/gbfs/station_information_20261227_12.json.gz,2521,9,115234,2026-12-27 19:10:01,0.41
+1111,GBFS station_status,data/raw/etl/gbfs/station_status_20261227_12_1798373328.json.gz,2521,13,69596,2026-12-27 19:10:01,0.41
+1112,GBFS station_information,data/raw/etl/gbfs/station_information_20261227_13.json.gz,2521,9,115222,2026-12-27 20:10:01,0.56
+1113,GBFS station_status,data/raw/etl/gbfs/station_status_20261227_13_1798376928.json.gz,2521,13,69621,2026-12-27 20:10:01,0.56
+1114,GBFS station_information,data/raw/etl/gbfs/station_information_20261227_13.json.gz,2521,9,115322,2026-12-27 20:30:46,0.42
+1115,GBFS station_status,data/raw/etl/gbfs/station_status_20261227_13_1798378188.json.gz,2521,13,69491,2026-12-27 20:30:46,0.42
+1116,Open-Meteo cuaca 2026-12-17..2026-12-27,data/raw/etl/weather/cuaca_2026-12-17_2026-12-27.csv,336,5,14005,2026-12-27 20:30:52,0.75
+1117,GBFS station_information,data/raw/etl/gbfs/station_information_20261227_14.json.gz,2521,9,115531,2026-12-27 21:10:01,0.87
+1118,GBFS station_status,data/raw/etl/gbfs/station_status_20261227_14_1798380588.json.gz,2521,13,69605,2026-12-27 21:10:01,0.87
+1119,GBFS station_information,data/raw/etl/gbfs/station_information_20261227_15.json.gz,2521,9,115130,2026-12-27 22:10:01,1.16
+1120,GBFS station_status,data/raw/etl/gbfs/station_status_20261227_15_1798384189.json.gz,2521,13,69554,2026-12-27 22:10:01,1.17
+1121,GBFS station_information,data/raw/etl/gbfs/station_information_20261227_16.json.gz,2521,9,114977,2026-12-27 23:10:01,0.81
+1122,GBFS station_status,data/raw/etl/gbfs/station_status_20261227_16_1798387788.json.gz,2521,13,69653,2026-12-27 23:10:01,0.81
+1123,GBFS station_information,data/raw/etl/gbfs/station_information_20261227_17.json.gz,2521,9,115278,2026-12-28 00:10:01,0.39
+1124,GBFS station_status,data/raw/etl/gbfs/station_status_20261227_17_1798391388.json.gz,2521,13,69587,2026-12-28 00:10:01,0.39
+1125,GBFS station_information,data/raw/etl/gbfs/station_information_20261227_18.json.gz,2521,9,115349,2026-12-28 01:10:01,0.83
+1126,GBFS station_status,data/raw/etl/gbfs/station_status_20261227_18_1798394990.json.gz,2521,13,69472,2026-12-28 01:10:01,0.83
+1127,GBFS station_information,data/raw/etl/gbfs/station_information_20261227_19.json.gz,2521,9,115289,2026-12-28 02:10:01,0.82
+1128,GBFS station_status,data/raw/etl/gbfs/station_status_20261227_19_1798398588.json.gz,2521,13,69298,2026-12-28 02:10:01,0.82
+1129,GBFS station_information,data/raw/etl/gbfs/station_information_20261227_19.json.gz,2521,9,115289,2026-12-28 02:10:31,0.61
+1130,GBFS station_status,data/raw/etl/gbfs/station_status_20261227_19_1798398588.json.gz,2521,13,69298,2026-12-28 02:10:31,0.61
+1131,GBFS station_information,data/raw/etl/gbfs/station_information_20261227_20.json.gz,2521,9,115325,2026-12-28 03:10:01,0.61
+1132,GBFS station_status,data/raw/etl/gbfs/station_status_20261227_20_1798402189.json.gz,2521,13,69381,2026-12-28 03:10:01,0.61

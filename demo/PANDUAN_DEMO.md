@@ -11,6 +11,11 @@ Seribu baris sah dan sepuluh sengaja rusak (4 duplikat, 3 durasi negatif, 3 lebi
 4. Di dashboard ETL dan ELT: titik tiga -> **Refresh data**. Trip Keluar naik dari 196.031 menjadi 197.031.
    Angka awal akan lebih besar bila file Desember yang asli sudah terbit; selisihnya tetap 1.000.
 
+   "Data Terakhir Masuk" menjadi 21 Jan 2027, dan grafik trip harian menarik garis lurus dari 30 November ke 20 Januari
+   karena tidak ada data trip di antaranya.
+
+Job selesai sekitar 1,5 menit (diuji 1 Januari 2027).
+
 ## Membersihkan (wajib setelah selesai)
 Hapus file itu dari `demo/data/` di GitHub. Workflow yang sama berjalan dan mengosongkan data dummy dari kedua warehouse.
 Cadangan: Actions -> Demo data baru -> Run workflow -> `bersihkan`.

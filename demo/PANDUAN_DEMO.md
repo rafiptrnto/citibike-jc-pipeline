@@ -18,6 +18,7 @@ Job selesai sekitar 1,5 menit (diuji 1 Januari 2027).
 
 ## Membersihkan (wajib setelah selesai)
 Hapus file itu dari `demo/data/` di GitHub. Workflow yang sama berjalan dan mengosongkan data dummy dari kedua warehouse.
+Setelah job selesai, **Refresh data** lagi di kedua dashboard; tanpa itu angka lama masih tampil dari cache.
 Cadangan: Actions -> Demo data baru -> Run workflow -> `bersihkan`.
 
 ## Aturan file

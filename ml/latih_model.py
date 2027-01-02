@@ -40,7 +40,7 @@ def ambil(conn, sumber):
 
 
 def bulan_lengkap(df):
-    """Buang bulan terakhir bila belum lengkap (mis. data dummy demo 1-14 Des)."""
+    """Buang bulan terakhir bila belum lengkap (mis. file trip yang baru berisi sebagian hari)."""
     akhir = max(df["tanggal"])
     if (akhir + timedelta(days=1)).day != 1:
         df = df[df["tanggal"] < akhir.replace(day=1)]

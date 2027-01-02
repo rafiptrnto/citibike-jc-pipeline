@@ -206,7 +206,7 @@ def satu(pendekatan, skala, ulangan):
     cpu_py0, cpu_pg0, disk0, net0 = time.process_time(), _cpu_pg(), _tulis_disk_pg(), _jaringan_lo()
     tot0 = time.time()
     for bulan in BULAN:
-        os.environ["DEMO_TRIP_FILE"] = str(DATA / f"JC-{bulan}-{int(skala * 100)}.csv")
+        os.environ["TRIP_FILE_LOKAL"] = str(DATA / f"JC-{bulan}-{int(skala * 100)}.csv")
         if pendekatan == "etl":
             from etl import extract
             a = time.time(); raw = extract.extract_etl_source1(bulan); t["extract"] += time.time() - a

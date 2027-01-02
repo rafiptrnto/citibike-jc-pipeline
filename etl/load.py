@@ -176,6 +176,42 @@ def catat_batch(conn, file_name, bulan, ringkasan, baris_load):
                     (file_name, bulan, ringkasan["baris_mentah"], ringkasan["baris_bersih"], baris_load))
 
 
+def batch_masuk(conn):
+    """{bulan: tanda} untuk bulan yang dimuat dari folder data/masuk/."""
+    d = query_df(conn, "select bulan, file_name from public.etl_batch_loaded where file_name like 'masuk/%%'", ())
+    return dict(zip(d["bulan"], d["file_name"]))
+
+
+def tarik_bulan(conn, bulan):
+    """Batalkan satu bulan trip dari folder masuk (file diganti atau dihapus): kolom trip dikosongkan,
+    baris yang hanya berasal dari file itu dihapus. Data status stasiun tidak disentuh."""
+    awal = pd.Timestamp(f"{bulan[:4]}-{bulan[4:]}-01")
+    p = (awal.to_pydatetime(), (awal + pd.offsets.MonthBegin(1)).to_pydatetime())
+    kosong = ", ".join(f"{c} = null" for c in KOLOM_TRIP + ["trips_total", "trips_keluar_norm", "durasi_rata2_menit",
+                                                            "trips_member", "trips_ebike", "trips_outlier"])
+    with conn.cursor() as cur:
+        cur.execute("delete from public.fact_station_30min where waktu >= %s and waktu < %s "
+                    "and trips_keluar is not null and n_snapshot is null", p)
+        n = cur.rowcount
+        cur.execute(f"update public.fact_station_30min set {kosong} where waktu >= %s and waktu < %s "
+                    "and trips_keluar is not null", p)
+        n += cur.rowcount
+        for tabel in ("etl_validasi", "etl_profil_missing"):
+            cur.execute(f"delete from public.{tabel} where bulan = %s", (bulan,))
+        cur.execute("delete from public.etl_batch_loaded where bulan = %s and file_name like 'masuk/%%'", (bulan,))
+    return n
+
+
+def segarkan_dashboard(conn):
+    """Perbarui ringkasan dashboard dan kembalikan total trip yang ditampilkan."""
+    with conn.cursor() as cur:
+        cur.execute("select dash.refresh_all()")
+        cur.execute("select total_trip from dash.v_kpi")
+        n = int(cur.fetchone()[0])
+    conn.commit()
+    return n
+
+
 def catat_log(conn, job, mulai, status, extract=None, transform=None, load=None, pesan=None):
     with conn.cursor() as cur:
         cur.execute("""insert into public.etl_log_run

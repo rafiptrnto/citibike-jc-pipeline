@@ -82,19 +82,31 @@ def job_stream(conn):
 
 
 # ================================================================ job: trip data bulanan
-def job_trips(conn, ulang=()):
-    """ulang: bulan (YYYYMM) yang diproses ulang walau sudah pernah dimuat (mis. setelah aturan transformasi berubah)."""
+def job_trips(conn, ulang=(), masuk=False):
+    """ulang: bulan (YYYYMM) yang diproses ulang walau sudah pernah dimuat (mis. setelah aturan transformasi berubah).
+    masuk: ikut membaca file di data/masuk/. Hanya dipakai job harian, bukan loop, karena loop berjalan berjam-jam
+    dengan salinan repository lama."""
     dim = _pastikan_dim(conn)
+    berkas = extract.berkas_masuk() if masuk else {}
+    ditarik = []
+    if masuk:
+        for bulan, tanda in load.batch_masuk(conn).items():               # file diganti isinya atau dihapus
+            if berkas.get(bulan, (None, None))[1] != tanda:
+                print(f"[trips] {bulan}: file lama ditarik, {load.tarik_bulan(conn, bulan):,} baris fakta dibersihkan")
+                ditarik.append(bulan)
+        conn.commit()
     sudah = load.bulan_sudah_dimuat(conn) - set(ulang)
     bulan_lalu = (pd.Timestamp.now(tz=config.TZ).to_period("M") - 1).strftime("%Y%m")
-    target = [b for b in extract.daftar_bulan(config.BULAN_AWAL, bulan_lalu) if b not in sudah]
+    target = [b for b in sorted({*extract.daftar_bulan(config.BULAN_AWAL, bulan_lalu), *berkas}) if b not in sudah]
     tot_e = tot_t = tot_l = 0
     dimuat, belum = [], []
     for bulan in target:
-        raw = extract.extract_etl_source1(bulan)                          # E
+        jalur, tanda = berkas.get(bulan, (None, extract.nama_file_trip(bulan)))
+        raw = extract.extract_etl_source1(bulan, jalur)                   # E
         if raw is None:
             belum.append(bulan)
             continue
+        print(f"[trips] {bulan} EXTRACT: {len(raw):,} baris mentah, {raw.shape[1]} kolom dari {jalur.name if jalur else 'S3'}")
         bersih, ringkas = T.bersihkan_trips(raw, bulan)                   # T
         bersih, dim_baru = T.petakan_stasiun_trip(bersih, dim)
         fakta = T.agregasi_trips(bersih, bulan)
@@ -108,20 +120,25 @@ def job_trips(conn, ulang=()):
         else:
             cuaca["hour_ts"] = pd.to_datetime(cuaca["hour_ts"])
         fakta = T.tambah_fitur(T.tambah_kalender(T.gabung_cuaca(fakta, cuaca)))
+        print(f"[trips] {bulan} TRANSFORM: {len(bersih):,} baris bersih (duplikat {ringkas['duplikat_ride_id']}, "
+              f"durasi tidak wajar {ringkas['durasi_tidak_wajar']}) -> {len(fakta):,} baris fakta")
         stasiun = set(dim["station_id"]) | set(dim_baru["station_id"])     # validasi sebelum dan sesudah transform
         v_sebelum = validate.validasi_trips(raw, bulan, stasiun)
         v_sesudah = validate.validasi_trips(bersih, bulan, stasiun, float(validate._durasi_menit(raw).median()))
         load.load_dim_historical(conn, dim_baru)                          # L
         n = load.load_fact_trips(conn, fakta)
         validate.simpan(conn, bulan, v_sebelum, v_sesudah, validate.profil_missing(raw, bersih))
-        load.catat_batch(conn, extract.nama_file_trip(bulan), bulan, ringkas, n)
+        load.catat_batch(conn, tanda, bulan, ringkas, n)
+        for sebelum, sesudah in zip(v_sebelum, v_sesudah):
+            print(f"[trips] {bulan} VALIDASI {sebelum[1]}: {sebelum[3]} ({sebelum[2]}) -> {sesudah[3]} ({sesudah[2]})")
+        print(f"[trips] {bulan} LOAD: {n:,} baris ke fact_station_30min")
         conn.commit()
         dim = load.baca_dim(conn)
         tot_e, tot_t, tot_l = tot_e + len(raw), tot_t + len(fakta), tot_l + n
         dimuat.append(f"{bulan} ({ringkas})")
-    status = "sukses" if dimuat else "dilewati"
+    status = "sukses" if dimuat or ditarik else "dilewati"
     return {"status": status, "extract": tot_e, "transform": tot_t, "load": tot_l,
-            "pesan": f"dimuat: {dimuat or '-'}; belum tersedia di S3: {belum or '-'}"}
+            "pesan": f"dimuat: {dimuat or '-'}; ditarik: {ditarik or '-'}; belum tersedia di S3: {belum or '-'}"}
 
 
 # ================================================================ job: cuaca
@@ -266,9 +283,10 @@ def main(argv):
             gagal = []
             for nama in ("weather", "trips", "quality"):   # satu job gagal tidak menghentikan yang lain
                 try:
-                    _jalankan(conn, nama, JOBS[nama])
+                    _jalankan(conn, nama, (lambda c: job_trips(c, masuk=True)) if nama == "trips" else JOBS[nama])
                 except Exception as e:
                     gagal.append(f"{nama}: {e}")
+            print(f"[dashboard] ringkasan diperbarui, total trip {load.segarkan_dashboard(conn):,}")
             if gagal:
                 raise RuntimeError("; ".join(gagal))
         elif perintah == "trips-ulang":

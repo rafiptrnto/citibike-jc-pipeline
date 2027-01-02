@@ -51,8 +51,7 @@ def bulan_belum_diproses(conn):
     with conn.cursor() as cur:
         cur.execute("""select distinct t.bulan from elt.trips_clean t
                        join raw_elt.load_batch b on b.batch_id = t.source_batch_id
-                       where b.source_file not like 'DEMO:%'          -- data dummy demo tidak masuk staging/mart
-                         and not exists (select 1 from staging.trips s where s.bulan = t.bulan) order by 1""")
+                       where not exists (select 1 from staging.trips s where s.bulan = t.bulan) order by 1""")
         return [r[0] for r in cur.fetchall()]
 
 

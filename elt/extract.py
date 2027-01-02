@@ -20,11 +20,14 @@ KOLOM_TRIPS = ["ride_id", "rideable_type", "started_at", "ended_at", "start_stat
                "end_lat", "end_lng", "member_casual"]
 
 
-def extract_trips_raw(bulan):
-    """Trip data satu bulan sebagai DataFrame teks. None jika file belum dipublikasikan."""
-    lokal = os.environ.get("DEMO_TRIP_FILE")        # mode demo: pakai file lokal sebagai pengganti S3
+def extract_trips_raw(bulan, berkas=None):
+    """Trip data satu bulan sebagai DataFrame teks. None jika file belum dipublikasikan.
+    berkas: (jalur, tanda) dari folder data/masuk/ sebagai pengganti S3."""
+    if berkas:
+        return pd.read_csv(berkas[0], dtype=str, keep_default_na=False, na_filter=False), berkas[1]
+    lokal = os.environ.get("TRIP_FILE_LOKAL")       # berkas sampel eksperimen
     if lokal:
-        return pd.read_csv(lokal, dtype=str, keep_default_na=False, na_filter=False), f"DEMO:{os.path.basename(lokal)}"
+        return pd.read_csv(lokal, dtype=str, keep_default_na=False, na_filter=False), f"lokal/{os.path.basename(lokal)}"
     csv_name = f"JC-{bulan}-citibike-tripdata.csv"
     for zip_name in (f"{csv_name}.zip", f"JC-{bulan}-citibike-tripdata.zip"):
         r = requests.get(f"{config.S3_BASE}/{zip_name}", headers=config.HTTP_HEADERS, timeout=300)

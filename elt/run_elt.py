@@ -14,6 +14,8 @@ from datetime import datetime, timezone
 import pandas as pd
 
 from etl import config
+from etl.extract import berkas_masuk
+from etl.load import segarkan_dashboard
 from . import extract, load, mart, transform
 
 
@@ -38,14 +40,15 @@ def _catat(conn, job, mulai, status, ext=None, ld=None, tr=None, pesan=None):
                      (datetime.now(timezone.utc) - mulai).total_seconds()))
 
 
-def elt_batch(conn, bulan, say=_say):
-    """ELT lengkap untuk satu bulan trip data. Mengembalikan ringkasan jumlah baris tiap tahap."""
+def elt_batch(conn, bulan, say=_say, berkas=None):
+    """ELT lengkap untuk satu bulan trip data. Mengembalikan ringkasan jumlah baris tiap tahap.
+    berkas: (jalur, tanda) bila file trip berasal dari data/masuk/."""
     mulai = datetime.now(timezone.utc)
     r = {"bulan": bulan}
     try:
         # ---------------- EXTRACT
         say(f"Proses Extract dimulai ({bulan})")
-        trips, sumber_trips = extract.extract_trips_raw(bulan)
+        trips, sumber_trips = extract.extract_trips_raw(bulan, berkas)
         if trips is None:
             _catat(conn, "elt_batch", mulai, "dilewati", pesan=f"file {bulan} belum tersedia")
             conn.commit()
@@ -158,13 +161,20 @@ def elt_cuaca(conn, hari_ke_belakang=7, say=_say):
         raise
 
 
-def elt_trip_bulan_baru(conn, say=_say):
-    """Jalankan ELT batch untuk bulan sebelumnya dan bulan berjalan bila file barunya sudah terbit dan belum termuat."""
+def elt_trip_bulan_baru(conn, say=_say, masuk=False):
+    """Jalankan ELT batch untuk bulan sebelumnya dan bulan berjalan bila file barunya sudah terbit dan belum termuat.
+    masuk: ikut membaca file di data/masuk/ (hanya job harian, lihat etl/run_etl.py). Mengembalikan bulan yang gagal."""
+    berkas = berkas_masuk() if masuk else {}
+    gagal = []
+    if masuk:
+        for bulan, tanda in load.batch_masuk(conn).items():
+            if berkas.get(bulan, (None, None))[1] != tanda:
+                say(f"Bulan {bulan}: file lama ditarik, {load.tarik_bulan(conn, bulan):,} baris fakta dibersihkan")
+        conn.commit()
     hari = datetime.now(timezone.utc).date()
     bulan_ini = hari.replace(day=1)
     sebelumnya = (bulan_ini - pd.Timedelta(days=1)).replace(day=1)
-    for d in (sebelumnya, bulan_ini):
-        bulan = f"{d:%Y%m}"
+    for bulan in sorted({f"{sebelumnya:%Y%m}", f"{bulan_ini:%Y%m}", *berkas}):
         with conn.cursor() as cur:
             cur.execute("select exists (select 1 from raw_elt.load_batch where sumber = 'trips' and bulan = %s "
                         "and baris_load = baris_extract)", (bulan,))
@@ -172,10 +182,12 @@ def elt_trip_bulan_baru(conn, say=_say):
         if ada:
             continue
         try:
-            hasil = elt_batch(conn, bulan, say)
+            hasil = elt_batch(conn, bulan, say, berkas.get(bulan))
             say(f"Bulan {bulan}: {hasil.get('status', 'diproses')}")
         except Exception as e:
             say(f"Bulan {bulan} gagal (tercatat di elt.run_log): {type(e).__name__}")
+            gagal.append(bulan)
+    return gagal
 
 
 def elt_backfill_stream(conn, paths, say=_say):
@@ -273,8 +285,11 @@ if __name__ == "__main__":
             elt_backfill_stream(conn, sys.argv[2:])
         elif perintah == "harian":
             elt_cuaca(conn)
-            elt_trip_bulan_baru(conn)
+            gagal = elt_trip_bulan_baru(conn, masuk=True)
             mart.harian(conn)
+            _say(f"Dashboard diperbarui, total trip {segarkan_dashboard(conn):,}")
+            if gagal:
+                sys.exit(f"Bulan gagal diproses: {gagal}")
         else:
             sys.exit(f"Perintah tidak dikenal: {perintah}")
     finally:

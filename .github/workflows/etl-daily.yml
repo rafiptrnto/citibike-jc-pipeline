@@ -5,7 +5,7 @@ on:
     - cron: "20 6 * * *"     # cadangan; job harian biasanya dijalankan oleh etl-loop.yml
   push:
     branches: [main]
-    paths: ["etl/**", ".github/workflows/etl-daily.yml"]
+    paths: ["etl/**", "data/masuk/**", ".github/workflows/etl-daily.yml"]   # file trip baru di data/masuk/ langsung diproses
   workflow_dispatch:
 
 concurrency:

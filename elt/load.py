@@ -68,6 +68,32 @@ def load_trips_raw(conn, df, bulan, source_file):
     return batch_id, _selesai(conn, batch_id, "trips"), False
 
 
+def batch_masuk(conn):
+    """{bulan: tanda} untuk bulan yang dimuat dari folder data/masuk/."""
+    d = query_df(conn, "select distinct bulan, source_file from raw_elt.load_batch "
+                       "where sumber = 'trips' and source_file like 'masuk/%%'", ())
+    return dict(zip(d["bulan"], d["source_file"]))
+
+
+def tarik_bulan(conn, bulan):
+    """Batalkan satu bulan trip dari folder masuk (file diganti atau dihapus) di lapisan raw, staging, mart, dan fakta."""
+    p = {"b": bulan, "a": f"{bulan}01"}
+    rentang = "waktu >= to_date(%(a)s, 'YYYYMMDD') and waktu < to_date(%(a)s, 'YYYYMMDD') + interval '1 month'"
+    with conn.cursor() as cur:
+        cur.execute(f"delete from elt.fact_station_30min where {rentang} and trips_keluar is not null and n_snapshot is null", p)
+        n = cur.rowcount
+        cur.execute(f"update elt.fact_station_30min set trips_keluar = null, trips_masuk = null, net_flow_trip = null "
+                    f"where {rentang} and trips_keluar is not null", p)
+        n += cur.rowcount
+        cur.execute(f"delete from mart.trip_fitur_30min where {rentang}", p)
+        cur.execute("delete from staging.trips where bulan = %(b)s", p)
+        cur.execute("delete from elt.trips_clean where bulan = %(b)s", p)
+        cur.execute("""delete from raw_elt.trips where batch_id in (select batch_id from raw_elt.load_batch
+                       where sumber = 'trips' and bulan = %(b)s and source_file like 'masuk/%%')""", p)
+        cur.execute("delete from raw_elt.load_batch where sumber = 'trips' and bulan = %(b)s and source_file like 'masuk/%%'", p)
+    return n
+
+
 def load_gbfs_raw(conn, info_records, status_records, snapshot_time, feeds):
     """Muat satu snapshot GBFS: setiap stasiun disimpan sebagai objek JSON aslinya (jsonb).
     info_records=None melewati station_information (data stasiun jarang berubah)."""

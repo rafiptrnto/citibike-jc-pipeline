@@ -6,8 +6,11 @@
 """
 import gzip
 import io
+import hashlib
 import json
+import re
 import os
+import shutil
 import time
 import zipfile
 from datetime import date, datetime, timedelta, timezone
@@ -21,6 +24,9 @@ from . import config
 # ---------------------------------------------------------------- data lake (direktori data mentah)
 # Setiap hasil extract disimpan apa adanya di sini sebelum diolah, dan dicatat di log extract.
 RAW_DIR = Path(os.environ.get("RAW_DIR", "data/raw/etl"))
+MASUK_DIR = Path(__file__).resolve().parent.parent / "data" / "masuk"
+KOLOM_TRIP = {"ride_id", "rideable_type", "started_at", "ended_at", "start_station_name", "start_station_id",
+              "end_station_name", "end_station_id", "start_lat", "start_lng", "end_lat", "end_lng", "member_casual"}
 LOG_EXTRACT = []          # dikosongkan setelah ditulis ke database (run_etl.catat_extract)
 
 
@@ -177,15 +183,35 @@ def extract_weather(start, end, today=None, simpan_raw=False):
     return pd.concat(parts, ignore_index=True)
 
 
+# ================================================================ folder masuk: file trip yang ditaruh manual
+def berkas_masuk():
+    """File trip bulanan di data/masuk/ sebagai {bulan: (jalur, tanda)}. Nama file sama dengan di S3,
+    yaitu JC-YYYYMM-citibike-tripdata.csv. Tanda memuat sidik isi, sehingga file yang diganti isinya dikenali."""
+    hasil = {}
+    for f in sorted(MASUK_DIR.glob("*.csv")):
+        cocok = re.fullmatch(r"JC-(20\d{2}(?:0[1-9]|1[0-2]))-citibike-tripdata\.csv", f.name)
+        if not cocok:
+            raise ValueError(f"Nama file {f.name} tidak sesuai; gunakan JC-YYYYMM-citibike-tripdata.csv")
+        kolom = set(pd.read_csv(f, nrows=0).columns)
+        if not KOLOM_TRIP <= kolom:
+            raise ValueError(f"Kolom {f.name} tidak lengkap (kurang {sorted(KOLOM_TRIP - kolom)}); pemisah harus koma")
+        hasil[cocok.group(1)] = (f, f"masuk/{f.name}#{hashlib.md5(f.read_bytes()).hexdigest()[:8]}")
+    return hasil
+
+
 # ================================================================ fungsi extract bertanda sumber (Bagian I tugas besar)
-def extract_etl_source1(bulan):
+def extract_etl_source1(bulan, lokal=None):
     """Sumber 1: trip data bulanan Citi Bike (file ZIP berisi CSV, S3).
-    File ZIP asli disimpan ke direktori data lake sebelum dibaca. Tanpa cleaning. None jika belum terbit."""
+    File ZIP asli disimpan ke direktori data lake sebelum dibaca. Tanpa cleaning. None jika belum terbit.
+    lokal: jalur CSV yang dibaca sebagai pengganti S3 (folder data/masuk/ atau berkas sampel eksperimen)."""
     mulai = datetime.now(timezone.utc)
-    lokal = os.environ.get("DEMO_TRIP_FILE")        # mode demo: pakai file lokal sebagai pengganti S3
+    if lokal:                                                     # salinan asli tetap masuk ke data lake
+        (RAW_DIR / "trips").mkdir(parents=True, exist_ok=True)
+        shutil.copy(lokal, RAW_DIR / "trips")
+    lokal = lokal or os.environ.get("TRIP_FILE_LOKAL")
     if lokal:
         df = pd.read_csv(lokal, dtype={"start_station_id": "string", "end_station_id": "string"})
-        _catat_extract(f"Trip data DEMO {bulan}", lokal, len(df), df.shape[1], os.path.getsize(lokal), mulai)
+        _catat_extract(f"Trip data lokal {bulan}", lokal, len(df), df.shape[1], os.path.getsize(lokal), mulai)
         return df
     csv_name = nama_file_trip(bulan)
     for zip_name in (f"{csv_name}.zip", f"JC-{bulan}-citibike-tripdata.zip"):

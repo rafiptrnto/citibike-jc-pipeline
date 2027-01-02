@@ -21,6 +21,7 @@ citibike-jc-pipeline/
 ├── .env.example            contoh alamat database; salin menjadi .env
 ├── data/
 │   ├── siapkan_data.py     mengunduh data mentah dan membuat hasil transform tanpa database
+│   ├── masuk/              file trip bulanan yang ditaruh manual; dibaca pipeline harian
 │   ├── raw/                hasil extract asli; potongan tiap sumber di raw/contoh/
 │   └── processed/          hasil transform ETL Oktober dan November 2026
 ├── etl/                    extract.py, transform.py, validate.py, load.py, quality.py, run_etl.py, loop.py
@@ -36,7 +37,6 @@ citibike-jc-pipeline/
 ├── docs/                   diagram arsitektur, ERD, kamus data
 ├── eksperimen/             eksperimen ETL vs ELT dan hasilnya
 ├── ml/, banding/           model prediksi dan pengisi dashboard pembanding
-├── demo/                   data dummy untuk peragaan; upload .csv ke demo/data/ (lihat demo/PANDUAN_DEMO.md)
 ├── tests/                  uji unit (tanpa database)
 └── .github/workflows/      penjadwalan otomatis
 ```
@@ -123,16 +123,17 @@ Open-Meteo (cuaca)     ┘                                                      
 | Workflow | Jadwal | Isi |
 |---|---|---|
 | `etl-loop.yml` (utama) | Memicu dirinya sendiri tiap ±5,7 jam; cron 6 jam sebagai cadangan | Stream tiap 10 menit + job harian sekali sehari setelah 06.00 UTC (`etl/loop.py`) |
-| `etl-daily.yml` | Setiap kode ETL berubah; cron harian cadangan | Uji unit, cuaca 10 hari terakhir, file trip bulan baru (inkremental), uji kualitas |
+| `etl-daily.yml` | Saat isi `data/masuk/` atau kode ETL berubah; cron harian cadangan | Uji unit, cuaca 10 hari terakhir, file trip bulan baru (inkremental), uji kualitas |
 | `etl-stream.yml` | Manual | Satu snapshot GBFS untuk uji |
 | `elt-loop.yml` | Sama dengan `etl-loop.yml` | Stream dan job harian ELT |
-| `elt-run.yml` | Manual | Satu bulan trip lewat jalur ELT |
+| `elt-daily.yml` | Saat isi `data/masuk/` berubah; manual | Uji unit, cuaca, file trip bulan baru, staging, mart, validasi |
 | `ml.yml` | Harian | Latih model dan isi dashboard pembanding |
 | `eksperimen.yml` | Manual | Eksperimen ETL vs ELT |
-| `demo-data.yml` | Upload/hapus .csv di `demo/data/`; manual | Peragaan dengan data dummy (`demo/PANDUAN_DEMO.md`) |
 | `tests.yml` | Setiap push | Uji unit |
 
 Cron GitHub `*/10` tidak berjalan di repo ini, jadi jeda 10 menit diatur di dalam runner dan run berikutnya dipicu lewat `workflow_dispatch` (diizinkan untuk `GITHUB_TOKEN`).
+
+File trip bulanan diambil dari server Citi Bike. File yang ditaruh di [data/masuk/](data/masuk/) diproses lewat job harian yang sama; bila diganti diproses ulang, bila dihapus datanya ditarik dari kedua warehouse.
 
 Semua job aman dijalankan ulang (upsert + snapshot yang sudah diproses dilewati). Setiap job tercatat di tabel `etl_log_run`; uji kualitas di `etl_quality_check`. Jika job gagal, GitHub mengirim email.
 
@@ -147,7 +148,7 @@ Pipeline **ELT** memakai sumber yang sama dengan ETL, tetapi dimuat mentah dulu 
 | `elt/transform.py` | Transformasi SQL di PostgreSQL: silver (`trips_clean`, `gbfs_status_clean`), gold (`dim_station`, `weather_hourly`, `fact_station_30min`) |
 | `elt/mart.py`, `sql/elt/*.sql` | Lapisan staging, mart, dan meta: imputasi, outlier, fitur, agregat, validasi, metadata load |
 | `elt/run_elt.py` | Integrasi E → L → T: `batch YYYYMM`, `stream`, `harian`, `backfill-stream FILE...` |
-| `elt/loop.py` | Loop tiap 10 menit di runner GitHub Actions (`elt-loop.yml`); `elt-run.yml` untuk batch bulanan manual |
+| `elt/loop.py` | Loop tiap 10 menit di runner GitHub Actions (`elt-loop.yml`); `elt-daily.yml` untuk job harian |
 | `sql/002_elt_schema.sql` | Skema ELT (`raw_elt`, `elt`) |
 
 Tabel fakta ETL dan ELT menghasilkan angka perjalanan yang identik untuk Oktober dan November 2026 (316.224 baris, 196.031 trip). Jumlah baris status stasiun sedikit berbeda karena ada snapshot yang terlewat di salah satu pipeline.

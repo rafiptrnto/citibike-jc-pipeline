@@ -1,4 +1,4 @@
-# Status per 26 Des 2026 15:50 WIB dan sisa pekerjaan
+# Status per 2 Jan 2027 dan sisa pekerjaan
 
 ## Sudah selesai (terverifikasi)
 - Pipeline ETL dan ELT sehat: sejak 22 Des 0 run streaming gagal (ETL 144-147 run/hari, ELT 148/hari). Perbaikan yang dipasang: lock/statement timeout di `dash.refresh_all()`, refresh tiap 30 menit dan dilewati bila putaran lambat, koneksi DB dicoba ulang 4x, VACUUM + autovacuum agresif di tabel fakta kedua DB.
@@ -7,21 +7,19 @@
 - Eksperimen ETL vs ELT terkontrol (`eksperimen/bandingkan.py`, workflow `eksperimen.yml`, PostgreSQL lokal di runner): 4 skala x 3 ulangan, hasil di `eksperimen/hasil/ringkasan.csv`.
 - Paket peragaan (`demo/`, workflow `demo-data.yml`), dirombak 1 Jan 2027: upload .csv ke `demo/data/` memuat data dummy (1.010 baris, 20-21 Jan 2027), menghapusnya membersihkan. Lolos uji di PostgreSQL lokal dan di GitHub/Supabase (1 Jan 2027: 196.031 -> 197.031, lalu dibersihkan).
 
-## BELUM dikerjakan / belum teruji (urut prioritas)
-2. Dashboard pembanding ke-3 (Looker Studio): sumber = Google Sheet berisi (a) hasil eksperimen terkontrol, (b) statistik log produksi, (c) metrik ML. Perlu pengguna membagikan akses Sheet/Looker. Beri label dua sumber: "Eksperimen terkontrol (data real, DB terisolasi)" dan "Produksi (warehouse Supabase)". Sertakan kesimpulan "mana lebih baik" per beban kerja + batasan.
-3. Perbaikan dashboard sesuai Section 8: histogram % slot kosong per stasiun, grafik stasiun mengikuti filter Tanggal/Tipe Hari/Wilayah (tambah kolom tanggal/tipe hari ke view stasiun), halaman 2 "Analisis Detail", catatan alasan sumber ETL vs ELT, label "Data Terakhir Masuk (waktu New York)" + kartu "Snapshot terakhir (WIB)", pembanding kartu Trip Keluar, screenshot pengaturan koneksi, screenshot semua halaman, >=3 insight.
-4. Laporan PDF 20-40 halaman `TUBES_BIGDATA_101032300076_101032300181.pdf` (12 bagian, diagram arsitektur 6 komponen, pembagian kontribusi, lampiran, pengakuan penggunaan AI).
-5. Jurnal (IEEE dua kolom, Indonesia, 6-8 hal; referensi nyata saja).
-6. Slide presentasi 10 menit + Q&A, panduan video demo 8-12 menit, README akhir, uji ulang repo dari clone bersih.
-7. Tambahkan Fandy sebagai collaborator GitHub. Artifact data lake Bagian I (retensi 14 hari sejak 8 Des) mungkin sudah kedaluwarsa; angka laporan Bagian I outdated setelah pemotongan 1 Okt.
-8. Pengguna masih harus menutup tab Chrome sisa (Supabase settings, duplikat view) secara manual.
+- Tiga dashboard (ETL, ELT, ETL vs ELT) daring, lengkap dengan halaman sumber daya dan kualitas data.
+- Eksperimen diulang 27 Des dengan pekerjaan ETL dan ELT yang setara; hasil 22 Des disimpan di `eksperimen/hasil/ringkasan_22des.csv`.
+- Repo disusun sesuai panduan; langkah README diuji dari database kosong (28 Des).
+- Draf laporan (39 halaman isi), slide 11 halaman, dan naskah video.
 
-## Jadwal sisa
-26-27 Des: butir 1-3. 27 Des: butir 4-6 (draf). 28 Des: latihan presentasi, finalisasi, uji repo. 29 Des: presentasi (perkiraan). 30 Des: kirim (rekomendasi H-1). Batas 31 Des 21:00 WIB.
+## Belum selesai
+1. Isian laporan: porsi AI, pemeriksaan AI, pembagian kerja, refleksi, kota dan tanggal, tanda tangan.
+2. Merekam video, lalu menempel tautannya di Lampiran G; melampirkan riwayat percakapan AI di Lampiran H.
+3. Mengumpulkan lewat formulir sebelum Minggu 3 Jan 2027 pukul 21.00 WIB. Presentasi Rabu 6 Jan 2027.
 
-## Catatan batasan yang HARUS jujur di laporan/jurnal
-- Data trip Desember belum tersedia; Des 1-14 hanya punya cuaca.
-- Eksperimen terkontrol: DB lokal tanpa latensi jaringan; transform ETL menghitung fitur tambahan (normalisasi dll.) yang tak dihitung ELT, jadi waktu transform tidak persis setara; checksum hanya pada kolom bersama.
+## Catatan batasan yang HARUS jujur di laporan
+- Data trip Desember belum terbit per 2 Jan 2027.
+- Eksperimen terkontrol: DB lokal tanpa latensi jaringan, `fsync=off`, dan cara load berbeda (ETL `INSERT ... ON CONFLICT`, ELT `COPY`).
 - Memori DB Supabase tidak bisa diukur; hanya di eksperimen lokal (PSS proses Python + PostgreSQL).
 - R² model ML ~0,43 (data per 30 menit banyak nol); data uji sampai 30 Nov.
 - Artifact eksperimen per-run tidak bisa diunduh dari sesi web; hanya ringkasan rata-rata/simpangan baku di repo.

@@ -3,7 +3,7 @@
 --
 --   raw_elt  = zona RAW (bronze): data mentah persis seperti sumber, semua kolom bertipe teks / jsonb.
 --   elt      = zona hasil transformasi: silver (trips_clean, gbfs_status_clean) dan gold (dim, fact).
---   public   = target pipeline ETL Minggu 10 (tidak disentuh ELT; dipakai untuk pembanding).
+--   public   = target pipeline ETL (tidak disentuh ELT; dipakai untuk pembanding).
 
 create schema if not exists raw_elt;
 create schema if not exists elt;

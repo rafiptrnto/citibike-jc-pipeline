@@ -37,7 +37,7 @@ alter table public.etl_profil_missing enable row level security;
 alter table public.etl_log_run add column if not exists durasi_detik real;
 do $$ begin if to_regclass('public.ml_hasil') is not null then alter table public.ml_hasil enable row level security; end if; end $$;
 
--- tabel dashboard pembanding ETL vs ELT (diisi banding/kumpulkan.py)
+-- tabel dashboard pembanding ETL vs ELT (diisi tambahan/banding/kumpulkan.py)
 create schema if not exists dash;
 create table if not exists dash.banding (
   id bigserial primary key, bagian text not null, kelompok text, metrik text not null, satuan text, pipeline text,

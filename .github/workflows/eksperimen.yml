@@ -22,14 +22,14 @@ jobs:
         run: |
           { echo "cpu: $(nproc)"; grep MemTotal /proc/meminfo; lsb_release -d; python --version; /usr/lib/postgresql/*/bin/postgres --version; pip list 2>/dev/null | grep -i -E "^(pandas|numpy|psycopg2) "; } | tee spesifikasi.txt
       - name: Siapkan data (unduh trip dan cuaca)
-        run: python -m eksperimen.bandingkan --siapkan
+        run: python -m tambahan.eksperimen.bandingkan --siapkan
       - name: Jalankan eksperimen
-        run: python -m eksperimen.bandingkan --semua
+        run: python -m tambahan.eksperimen.bandingkan --semua
       - name: Simpan hasil
         uses: actions/upload-artifact@v4
         with:
           name: eksperimen-hasil
           path: |
-            eksperimen/hasil
-            eksperimen/data/unduh.json
+            tambahan/eksperimen/hasil
+            tambahan/eksperimen/data/unduh.json
             spesifikasi.txt

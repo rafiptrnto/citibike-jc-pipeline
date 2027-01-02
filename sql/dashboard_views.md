@@ -28,7 +28,7 @@ Di Looker Studio persentase dihitung dengan field `Persen Slot Kosong` = `SUM(n_
 
 ## Tabel dash.banding (dashboard ETL vs ELT)
 
-Diisi `banding/kumpulkan.py` lewat workflow `ml.yml` (harian). Kolom `bagian` memilih isi tiap grafik:
+Diisi `tambahan/banding/kumpulkan.py` lewat workflow `ml.yml` (harian). Kolom `bagian` memilih isi tiap grafik:
 
 | bagian | isi | halaman |
 |---|---|---|

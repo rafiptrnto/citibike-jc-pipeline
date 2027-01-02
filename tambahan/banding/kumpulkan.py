@@ -1,10 +1,10 @@
 """Mengisi dash.banding di warehouse ETL: sumber tunggal dashboard pembanding "ETL vs ELT: pipeline mana yang lebih baik".
 
-Angka diambil dari (1) eksperimen terkontrol (eksperimen/hasil/ringkasan.csv), (2) log produksi kedua warehouse,
+Angka diambil dari (1) eksperimen terkontrol (tambahan/eksperimen/hasil/ringkasan.csv), (2) log produksi kedua warehouse,
 (3) metrik ML, (4) hasil validasi, dan (5) isi tabel fakta. Tidak ada angka yang ditulis tangan, kecuali jumlah baris
 kode per fitur (dihitung dari repo, lihat KODE_PER_FITUR).
 
-  DATABASE_URL=... DATABASE_URL_ELT=... python -m banding.kumpulkan
+  DATABASE_URL=... DATABASE_URL_ELT=... python -m tambahan.banding.kumpulkan
 """
 import os
 from pathlib import Path

@@ -7,7 +7,7 @@ Perbandingan pipeline ETL dan ELT pada data sepeda berbagi Citi Bike Jersey City
 | | |
 |---|---|
 | Dashboard | [ETL vs ELT](https://datastudio.google.com/reporting/f96bca77-b304-4717-bd5f-24da91ac03d6), [ETL](https://datastudio.google.com/reporting/219f29f2-c0fc-4210-95a2-7d35980fd43b), [ELT](https://datastudio.google.com/reporting/247d3ce1-e284-4497-96a1-5c62ea195472) |
-| Hasil eksperimen | [eksperimen/hasil/ringkasan.csv](eksperimen/hasil/ringkasan.csv) |
+| Hasil eksperimen | [tambahan/eksperimen/hasil/ringkasan.csv](tambahan/eksperimen/hasil/ringkasan.csv) |
 | Dokumen | [Arsitektur](docs/arsitektur.md), [ERD](docs/ERD.md), [kamus data](docs/kamus_data.md), [DDL](sql/ddl_etl.sql), [query analitik](sql/analytics_queries.sql) |
 
 ![Arsitektur sistem](docs/gambar/arsitektur.png)
@@ -17,7 +17,7 @@ Perbandingan pipeline ETL dan ELT pada data sepeda berbagi Citi Bike Jersey City
 ```
 citibike-jc-pipeline/
 ├── README.md
-├── requirements.txt        library pipeline (requirements-ml.txt untuk machine learning)
+├── requirements.txt        library pipeline
 ├── .env.example            contoh alamat database; salin menjadi .env
 ├── data/
 │   ├── siapkan_data.py     mengunduh data mentah dan membuat hasil transform tanpa database
@@ -35,8 +35,7 @@ citibike-jc-pipeline/
 ├── notebooks/              eksplorasi dan visualisasi data (hasil sudah ditampilkan)
 ├── dashboard/              tautan dan tangkapan layar dashboard
 ├── docs/                   diagram arsitektur, ERD, kamus data
-├── eksperimen/             eksperimen ETL vs ELT dan hasilnya
-├── ml/, banding/           model prediksi dan pengisi dashboard pembanding
+├── tambahan/               eksperimen ETL vs ELT, machine learning, dan pengisi dashboard pembanding
 ├── tests/                  uji unit (tanpa database)
 └── .github/workflows/      penjadwalan otomatis
 ```
@@ -155,7 +154,7 @@ Tabel fakta ETL dan ELT menghasilkan angka perjalanan yang identik untuk Oktober
 
 ## Machine learning dan dashboard pembanding
 
-`ml.yml` berjalan harian: melatih model yang sama dari kedua warehouse (`ml/latih_model.py`), menyimpan metrik ke `ml_hasil` dan prediksi trip 24 jam ke `ml_prediksi`, lalu mengisi `dash.banding` (`banding/kumpulkan.py`) untuk dashboard "ETL vs ELT". Eksperimen terkontrol ada di `eksperimen/` (workflow `eksperimen.yml`).
+`ml.yml` berjalan harian: melatih model yang sama dari kedua warehouse (`tambahan/ml/latih_model.py`), menyimpan metrik ke `ml_hasil` dan prediksi trip 24 jam ke `ml_prediksi`, lalu mengisi `dash.banding` (`tambahan/banding/kumpulkan.py`) untuk dashboard "ETL vs ELT". Eksperimen terkontrol ada di `tambahan/eksperimen/` (workflow `eksperimen.yml`).
 
 ## Sumber data dan penggunaan AI
 

@@ -10,8 +10,8 @@ Metrik      : waktu per tahap, waktu end-to-end, memori puncak (proses Python + 
               throughput, ukuran penyimpanan, kualitas (baris bersih/dibuang), kesamaan hasil (checksum tabel fakta).
 Cuaca dan dimensi stasiun disiapkan sama untuk keduanya dan tidak ikut diukur.
 
-  python -m eksperimen.bandingkan --siapkan      # unduh trip + cuaca sekali
-  python -m eksperimen.bandingkan --semua        # seluruh eksperimen -> eksperimen/hasil/*.csv
+  python -m tambahan.eksperimen.bandingkan --siapkan      # unduh trip + cuaca sekali
+  python -m tambahan.eksperimen.bandingkan --semua        # seluruh eksperimen -> tambahan/eksperimen/hasil/*.csv
 """
 import argparse
 import json
@@ -179,7 +179,7 @@ def satu(pendekatan, skala, ulangan):
     os.environ["DATABASE_URL"] = url(db)
     subprocess.run(["psql", "-q", "-c", f"drop database if exists {db}", "-c", f"create database {db}", url("postgres")],
                    check=True, capture_output=True)
-    repo = ROOT.parent
+    repo = ROOT.parent.parent
     sql_file(db, *( [repo / "sql/001_etl_schema.sql", repo / "sql/003_etl_fitur.sql", repo / "sql/004_etl_validasi_dim_date.sql"] if pendekatan == "etl"
                   else [repo / "sql/002_elt_schema.sql", repo / "sql/elt/00_ddl_staging_mart_meta.sql", repo / "sql/elt/03_features.sql"]))
     from etl import config, load
@@ -266,8 +266,8 @@ def semua():
         for ulangan in range(1, ULANG + 1):
             for skala in SKALA:
                 for p in ("etl", "elt"):
-                    out = subprocess.run([sys.executable, "-m", "eksperimen.bandingkan", "--satu", p, str(skala), str(ulangan)],
-                                         capture_output=True, text=True, cwd=ROOT.parent, env=os.environ.copy())
+                    out = subprocess.run([sys.executable, "-m", "tambahan.eksperimen.bandingkan", "--satu", p, str(skala), str(ulangan)],
+                                         capture_output=True, text=True, cwd=ROOT.parent.parent, env=os.environ.copy())
                     if out.returncode:
                         raise RuntimeError(out.stderr[-2000:])
                     h = json.loads(out.stdout.strip().splitlines()[-1])

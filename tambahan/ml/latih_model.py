@@ -7,8 +7,8 @@ menjadi data uji, sisanya data latih. Batasnya ikut maju otomatis saat file bula
 Baseline: rata-rata per (stasiun, jam). Metrik: MAE, RMSE, R2 pada data uji.
 Hasil disimpan ke tabel ml_hasil di warehouse yang bersangkutan (dibaca dashboard) dan dicetak.
 
-  DATABASE_URL=... python -m ml.latih_model --sumber etl|elt
-  python -m ml.latih_model --sinkron   # uji lokal dengan data sintetis (tanpa database)
+  DATABASE_URL=... python -m tambahan.ml.latih_model --sumber etl|elt
+  python -m tambahan.ml.latih_model --sinkron   # uji lokal dengan data sintetis (tanpa database)
 """
 import argparse
 import json

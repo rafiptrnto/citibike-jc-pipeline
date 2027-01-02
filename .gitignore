@@ -8,5 +8,5 @@ data/raw/*
 !data/raw/README.md
 !data/raw/buat_contoh.py
 !data/raw/contoh/
-eksperimen/data/*
-!eksperimen/data/unduh.json
+tambahan/eksperimen/data/*
+!tambahan/eksperimen/data/unduh.json

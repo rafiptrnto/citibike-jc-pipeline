@@ -3,11 +3,10 @@ __pycache__/
 .env
 .pytest_cache/
 .venv/
-# data mentah dan hasil transform tidak di-commit; unduh dengan data/siapkan_data.py
+# data mentah lengkap tidak di-commit (lihat data/raw/README.md); unduh dengan data/siapkan_data.py
 data/raw/*
 !data/raw/README.md
-data/processed/*
-!data/processed/README.md
-!data/processed/contoh_*.csv
+!data/raw/buat_contoh.py
+!data/raw/contoh/
 eksperimen/data/*
 !eksperimen/data/unduh.json

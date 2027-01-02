@@ -1,0 +1,109 @@
+station_id,live_station_id,station_name,wilayah,capacity,lat,lng,in_live_feed,metode_pemetaan,wilayah_kode
+JC138,2116636101124803154,Ocean Ave & New St,Jersey City,14,40.6968,-74.08862,True,short_name,0
+HB611,1839334257267825432,4 St & River St,Hoboken,14,40.7408139,-74.0274062,True,short_name,1
+JC110,e163ce54-4c39-43c5-9831-e10a2603527d,JC Medical Center,Jersey City,21,40.71539114317,-74.04969155788422,True,short_name,0
+JC099,6107e75a-2493-4e3d-a3e0-d4886d3416e5,Montgomery St,Jersey City,14,40.71942,-74.05099,True,short_name,0
+JC074,66ddda59-0aca-11e7-82f6-3863bb44ef7c,Jersey & 3rd,Jersey City,14,40.72333158646436,-74.04595255851744,True,short_name,0
+HB301,3d1db3fa-1df5-46c8-baf3-619b729f5bda,4 St & Grand St,Hoboken,18,40.7422579775645,-74.03511106967926,True,short_name,1
+JC003,66dd5960-0aca-11e7-82f6-3863bb44ef7c,City Hall,Jersey City,22,40.7177325,-74.043845,True,short_name,0
+HB305,681a8bdb-65ff-4078-a5de-74927502da4e,9 St HBLR - Jackson St & 8 St,Hoboken,18,40.74790720968899,-74.03841152787209,True,short_name,1
+HB105,537a2f47-26a3-4776-ba9d-e2acd2ffbee1,City Hall - Washington St & 1 St,Hoboken,8,40.73736,-74.03097,True,short_name,1
+HB202,4a48175b-c239-4d5e-b1b8-03eda4239678,14 St Ferry - 14 St & Shipyard Ln,Hoboken,32,40.752960630464955,-74.02435272932053,True,short_name,1
+JC120,2108372562172578194,Arlington Ave & Bramhall Ave,Jersey City,18,40.713225,-74.070645,True,short_name,0
+HB502,f417d8da-0f15-49b0-9e3c-3c3e55c2691d,11 St & Washington St,Hoboken,24,40.74998490907138,-74.02715027332306,True,short_name,1
+JC051,66dd5e69-0aca-11e7-82f6-3863bb44ef7c,Union St,Jersey City,18,40.7182113,-74.0836394,True,short_name,0
+HB203,d09709d2-e119-48c4-aa22-29432a13a35a,Bloomfield St & 15 St,Hoboken,14,40.75453,-74.02658,True,short_name,1
+JC133,2116635307734817684,Richard St Light Rail,Jersey City,16,40.6990691577764,-74.07915010654774,True,short_name,0
+JC038,66dd8479-0aca-11e7-82f6-3863bb44ef7c,Essex Light Rail,Jersey City,22,40.7127742,-74.0364857,True,short_name,0
+JC137,2116635993049651742,Ferris Triangle Park,Jersey City,12,40.69877,-74.09216,True,short_name,0
+HB304,7478be11-37d8-49b1-a253-f0810045f6ff,7 St & Monroe St,Hoboken,22,40.74641264837719,-74.03797701001167,True,short_name,1
+JC066,66dd6721-0aca-11e7-82f6-3863bb44ef7c,Newport PATH,Jersey City,18,40.7272235,-74.0337589,True,short_name,0
+JC024,66dd8043-0aca-11e7-82f6-3863bb44ef7c,Pershing Field,Jersey City,18,40.742677141,-74.051788633,True,short_name,0
+HB303,21c4a77d-b1ae-4262-b143-087fd14a07b8,Clinton St & 7 St,Hoboken,18,40.74542,-74.03332,True,short_name,1
+JC065,66dd650d-0aca-11e7-82f6-3863bb44ef7c,Dey St,Jersey City,18,40.737711,-74.066921,True,short_name,0
+JC020,66dd9183-0aca-11e7-82f6-3863bb44ef7c,Baldwin at Montgomery,Jersey City,14,40.7236589,-74.0641943,True,short_name,0
+JC034,66dd836d-0aca-11e7-82f6-3863bb44ef7c,Christ Hospital,Jersey City,22,40.734785818,-74.050443636,True,short_name,0
+JC082,66dddae7-0aca-11e7-82f6-3863bb44ef7c,Manila & 1st,Jersey City,18,40.721650724879986,-74.04288411140442,True,short_name,0
+JC035,66dd83fc-0aca-11e7-82f6-3863bb44ef7c,Van Vorst Park,Jersey City,22,40.71848892,-74.047726625,True,short_name,0
+JC102,a59f4f11-5d52-43a2-8a32-ae71137a6af8,Grand St,Jersey City,18,40.71517767732029,-74.03768330812454,True,short_name,0
+JC095,e2c00264-9eea-446d-a1b7-27cef3aed403,Bergen Ave,Jersey City,14,40.722103786686034,-74.07145500183105,True,short_name,0
+HB601,43318169-d1ae-4a1a-9578-23cfa3fdbac9,Church Sq Park - 5 St & Park Ave,Hoboken,21,40.74265933273143,-74.03223305940628,True,short_name,1
+HB402,c32d6965-4fae-4f1f-a5f2-7f2ef5f439fc,Madison St & 1 St,Hoboken,21,40.73879,-74.0393,True,short_name,1
+HB107,2245653996122222312,Hudson Pl & Hoboken Terminal,Hoboken,42,40.73579286776364,-74.02837457573912,True,short_name,1
+JC013,66dddc98-0aca-11e7-82f6-3863bb44ef7c,Marin Light Rail,Jersey City,26,40.71458403535893,-74.04281705617905,True,short_name,0
+JC149,2218569564729174336,Washington St & Morgan St,Jersey City,30,40.719445793042716,-74.03689158686865,True,short_name,0
+JC019,66dd7cab-0aca-11e7-82f6-3863bb44ef7c,Hilltop,Jersey City,26,40.7311689,-74.0575736,True,short_name,0
+JC077,66ddded0-0aca-11e7-82f6-3863bb44ef7c,Astor Place,Jersey City,14,40.71928220070702,-74.07126188278198,True,short_name,0
+HB404,ded4386f-9f69-43c6-a566-4511920c3e39,Mama Johnson Field - 4 St & Jackson St,Hoboken,22,40.74313993965626,-74.04004096984863,True,short_name,1
+JC098,f841ae52-0bbb-49db-b6eb-f898fbce6108,Washington St,Jersey City,18,40.7242941,-74.0354826,True,short_name,0
+JC094,915057d4-edbc-4c73-8d81-dda33d600d58,Glenwood Ave,Jersey City,18,40.72755146730012,-74.07106071710587,True,short_name,0
+JC116,3742e2ab-6cd0-40cf-846a-72cbe637afe1,Exchange Pl,Jersey City,30,40.71636596185077,-74.034343957901,True,short_name,0
+JC076,66ddde40-0aca-11e7-82f6-3863bb44ef7c,Dixon Mills,Jersey City,18,40.721630142638354,-74.04996782541275,True,short_name,0
+HB103,0bb12c94-efdb-40ac-98fe-9521ba373b57,South Waterfront Walkway - Sinatra Dr & 1 St,Hoboken,30,40.73698221818716,-74.02778059244156,True,short_name,1
+JC121,2108372790290481846,MLK Dr & Bramhall Ave,Jersey City,14,40.71647,-74.07413,True,short_name,0
+JC147,2195267602732060282,Stegman St & Ocean Ave,Jersey City,16,40.7029,-74.08138,True,short_name,0
+JC002,66dd58f2-0aca-11e7-82f6-3863bb44ef7c,Paulus Hook,Jersey City,14,40.7141454,-74.0335519,True,short_name,0
+HB612,2058728861810389252,Newark St & Washington St,Hoboken,26,40.73681,-74.0309,True,short_name,1
+JC107,ccfa1f8f-f930-45f2-9cda-375c01596ca2,Grant Ave & MLK Dr,Jersey City,18,40.70919832245443,-74.08084273338318,True,short_name,0
+JC022,66dd7f10-0aca-11e7-82f6-3863bb44ef7c,Oakland Ave,Jersey City,26,40.7376037,-74.0524783,True,short_name,0
+JC143,2157737368545384190,MLK Dr & Bayview Ave,Jersey City,16,40.7071,-74.08335,True,short_name,0
+JC059,66dd63de-0aca-11e7-82f6-3863bb44ef7c,Heights Elevator,Jersey City,17,40.748715945380226,-74.04044330120087,True,short_name,0
+JC072,66ddd78e-0aca-11e7-82f6-3863bb44ef7c,Morris Canal,Jersey City,14,40.7124188237569,-74.03852552175522,True,short_name,0
+HB401,5f798c51-5d8b-4add-9f81-341f54a82ffa,Southwest Park - Jackson St & Observer Hwy,Hoboken,20,40.73755127245804,-74.04166370630264,True,short_name,1
+JC118,2108372139456801688,Pacific Ave & Communipaw Ave,Jersey City,18,40.711354,-74.062446,True,short_name,0
+HB506,823c0615-2832-4e76-85f0-7cf527151aba,Grand St & 14 St,Hoboken,19,40.75409,-74.0316,True,short_name,1
+JC130,2116635185595800086,Woodlawn Ave & Sterling Ave,Jersey City,15,40.7073,-74.09243,True,short_name,0
+JC053,66dd5f99-0aca-11e7-82f6-3863bb44ef7c,Lincoln Park,Jersey City,18,40.7246050998869,-74.07840594649315,True,short_name,0
+HB610,1849747691035224144,Adams St & 12 St,Hoboken,15,40.751889392240685,-74.03329162748534,True,short_name,1
+JC115,2290031f-e7d8-40a3-9ad6-566df493bbbc,Grove St PATH,Jersey City,42,40.71941,-74.04309,True,short_name,0
+JC108,33a797e8-6be2-4868-b9f6-1be157eaa0a5,Bergen Ave & Stegman St,Jersey City,19,40.70657545063453,-74.0867006778717,True,short_name,0
+JC132,2116635417524034072,Van Nostrand Ave & Ocean Ave,Jersey City,15,40.69983,-74.08416,True,short_name,0
+HB501,fadf00cf-d84a-49e8-9607-c67154915412,Columbus Park - Clinton St & 9 St,Hoboken,26,40.74816121065146,-74.0324530005455,True,short_name,1
+JC103,dd8b2f53-8b94-4082-9576-994a4962f9d5,Journal Square,Jersey City,18,40.73367,-74.0625,True,short_name,0
+JC135,2116635868495600156,Danforth Ave & Sullivan Dr,Jersey City,16,40.70436,-74.09811,True,short_name,0
+HB503,e385c162-6a1a-4e7a-90c1-45d5b6fa1195,Madison St & 10 St,Hoboken,21,40.74994325412246,-74.03586477041245,True,short_name,1
+JC063,1ec24ce3-2b69-4f3a-a153-c73e583d11f3,Jackson Square,Jersey City,18,40.71113,-74.0789,True,short_name,0
+JC057,66dd630c-0aca-11e7-82f6-3863bb44ef7c,Riverview Park,Jersey City,18,40.7443187,-74.0439909,True,short_name,0
+HB409,8ae0bf30-9979-461e-a947-2dd89f293b40,Clinton St & Newark St,Hoboken,14,40.73743,-74.03571,True,short_name,1
+JC097,22cd02a2-228f-4eeb-b249-cbea51a0e219,York St & Marin Blvd,Jersey City,18,40.716615000830494,-74.0424120426178,True,short_name,0
+JC123,2108373096850688302,Carteret Ave & Arlington Ave,Jersey City,14,40.709142,-74.074553,True,short_name,0
+HB505,655b0878-c22b-4f8c-8675-21bf30d1eebf,Willow Ave & 12 St,Hoboken,15,40.7518674823282,-74.03037697076797,True,short_name,1
+HB407,3371df76-39db-43ab-b3d6-fac0be55311f,Adams St & 2 St,Hoboken,15,40.73981372311843,-74.03690412640572,True,short_name,1
+JC078,66ddd81a-0aca-11e7-82f6-3863bb44ef7c,Lafayette Park,Jersey City,14,40.71346382669195,-74.06285852193832,True,short_name,0
+HB609,1844599666569400604,River St & 1 St,Hoboken,24,40.73721535335381,-74.02886540972803,True,short_name,1
+JC117,2108372029596633484,Dr. Lena Edwards Park,Jersey City,12,40.713203,-74.058261,True,short_name,0
+JC055,66dd6000-0aca-11e7-82f6-3863bb44ef7c,McGinley Square,Jersey City,22,40.7253399253558,-74.06762212514877,True,short_name,0
+JC144,2165507807810224012,Danforth Ave & JFK Blvd,Jersey City,16,40.70056,-74.09474,True,short_name,0
+HB602,4aecd6f2-8a84-4bed-a528-dc6870877292,Stevens - River Ter & 6 St,Hoboken,18,40.74313282710551,-74.02698867022991,True,short_name,1
+JC023,66dd7fe2-0aca-11e7-82f6-3863bb44ef7c,Brunswick St,Jersey City,22,40.7241765,-74.0506564,True,short_name,0
+JC018,66dd8b48-0aca-11e7-82f6-3863bb44ef7c,5 Corners Library,Jersey City,18,40.734961020009514,-74.0595030784607,True,short_name,0
+JC032,66dd80ac-0aca-11e7-82f6-3863bb44ef7c,Newark Ave,Jersey City,22,40.72152515,-74.046304543,True,short_name,0
+JC009,66dd7b37-0aca-11e7-82f6-3863bb44ef7c,Hamilton Park,Jersey City,26,40.727595966,-74.044247311,True,short_name,0
+JC080,66dddf5f-0aca-11e7-82f6-3863bb44ef7c,Leonard Gordon Park,Jersey City,14,40.74590996631558,-74.0572714805603,True,short_name,0
+JC142,2157736614125310040,Culver Ave & JFK Blvd,Jersey City,16,40.71005,-74.08576,True,short_name,0
+JC124,2108373197827738014,West Side Ave Light Rail,Jersey City,21,40.714964,-74.08829,True,short_name,0
+JC145,2158919319277979600,Mallory Ave & Roosevelt Ave,Jersey City,14,40.72203,-74.08596,True,short_name,0
+JC008,66dd6441-0aca-11e7-82f6-3863bb44ef7c,Newport Pkwy,Jersey City,14,40.7287448,-74.0321082,True,short_name,0
+JC140,2116885281736356212,Caven Point Recreation Fields,Jersey City,14,40.69222,-74.08025,True,short_name,0
+HB302,9d344652-976b-4c2d-bede-2ef19b0fbf13,6 St & Grand St,Hoboken,18,40.744397833095604,-74.03450086712837,True,short_name,1
+JC109,581211b2-4e42-48f2-8a8f-5f968cb1c5df,Bergen Ave & Sip Ave,Jersey City,33,40.73100888698729,-74.06443700194359,True,short_name,0
+JC131,2116634708854430228,West Side Ave & Stegman Pkwy,Jersey City,18,40.71087,-74.09368,True,short_name,0
+HB603,519824e4-69ba-4270-a395-17c204f328f8,8 St & Washington St,Hoboken,21,40.745983882915624,-74.02819901704788,True,short_name,1
+JC127,2108373961268485100,Arlington Ave & Wilkinson Ave,Jersey City,14,40.704503,-74.07721,True,short_name,0
+HB408,46813ecf-8df4-4c8f-9579-0179e0b36ba6,Marshall St & 2 St,Hoboken,18,40.740802,-74.042521,True,short_name,1
+HB608,b6a13f2b-deb4-4f4d-9d67-7d23bee27c88,2 St & Park Ave,Hoboken,15,40.73915272763701,-74.0330819785595,True,short_name,1
+HB101,cbc48689-7805-49dd-9669-5471f4b7b6fb,Hoboken Terminal - Hudson St & Hudson Pl,Hoboken,24,40.73593758446329,-74.03030455112457,True,short_name,1
+JC084,66dddd28-0aca-11e7-82f6-3863bb44ef7c,Communipaw & Berry Lane,Jersey City,14,40.71435836870427,-74.06661093235016,True,short_name,0
+HB201,bd6f422b-d7ae-4d7e-9261-653fdd8e6888,12 St & Sinatra Dr N,Hoboken,28,40.750604142368964,-74.02402013540268,True,short_name,1
+JC014,66dddc08-0aca-11e7-82f6-3863bb44ef7c,Columbus Drive,Jersey City,14,40.71835519823214,-74.03891444206238,True,short_name,0
+JC081,66ddd8a8-0aca-11e7-82f6-3863bb44ef7c,Brunswick & 6th,Jersey City,14,40.72601172964625,-74.05038893222809,True,short_name,0
+JC075,66ddddb4-0aca-11e7-82f6-3863bb44ef7c,Monmouth & 6th,Jersey City,14,40.72568548362901,-74.04879033565521,True,short_name,0
+JC134,2116635527663355916,Wade St & MLK Dr,Jersey City,16,40.7017,-74.08952,True,short_name,0
+JC093,5aa81a37-ea1d-4bf6-ab40-4751c6b4fb08,Fairmount Ave,Jersey City,18,40.72572613742557,-74.07195925712585,True,short_name,0
+JC105,5faf99b8-9046-450f-9d2a-d13279b3d016,Hoboken Ave at Monmouth St,Jersey City,32,40.73520838045357,-74.04696375131607,True,short_name,0
+JC139,2116636221383887448,Danforth Light Rail,Jersey City,18,40.69277,-74.0878,True,short_name,0
+JC027,66ddd93e-0aca-11e7-82f6-3863bb44ef7c,Jersey & 6th St,Jersey City,14,40.72528910781132,-74.04557168483734,True,short_name,0
+JC006,66dd5a42-0aca-11e7-82f6-3863bb44ef7c,Warren St,Jersey City,22,40.7211236,-74.03805095,True,short_name,0
+JC052,66dd5f24-0aca-11e7-82f6-3863bb44ef7c,Liberty Light Rail,Jersey City,22,40.7112423,-74.0557013,True,short_name,0
+JC122,2108372903577159978,Union St & Bergen Ave,Jersey City,15,40.71575,-74.07887,True,short_name,0
+JC119,2108372356498784942,Garfield Light Rail,Jersey City,16,40.710526,-74.070112,True,short_name,0

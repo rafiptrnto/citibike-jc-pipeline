@@ -1,0 +1,79 @@
+{
+ "data": {
+  "stations": [
+   {
+    "station_id": "2116885590974001526",
+    "name": "Port Liberte Ferry Terminal",
+    "short_name": "JC141",
+    "lon": -74.07592,
+    "lat": 40.68878,
+    "region_id": "70",
+    "capacity": 0,
+    "rental_uris": {
+     "android": "https://bkn.lft.to/lastmile_qr_scan",
+     "ios": "https://bkn.lft.to/lastmile_qr_scan"
+    },
+    "is_charging": false
+   },
+   {
+    "station_id": "2116636101124803154",
+    "name": "Ocean Ave & New St",
+    "short_name": "JC138",
+    "lon": -74.08862,
+    "lat": 40.6968,
+    "region_id": "70",
+    "capacity": 14,
+    "rental_uris": {
+     "android": "https://bkn.lft.to/lastmile_qr_scan",
+     "ios": "https://bkn.lft.to/lastmile_qr_scan"
+    },
+    "is_charging": false
+   },
+   {
+    "station_id": "e163ce54-4c39-43c5-9831-e10a2603527d",
+    "name": "JC Medical Center",
+    "short_name": "JC110",
+    "lon": -74.04969155788422,
+    "lat": 40.71539114317,
+    "region_id": "70",
+    "capacity": 21,
+    "rental_uris": {
+     "android": "https://bkn.lft.to/lastmile_qr_scan",
+     "ios": "https://bkn.lft.to/lastmile_qr_scan"
+    },
+    "is_charging": false
+   },
+   {
+    "station_id": "6107e75a-2493-4e3d-a3e0-d4886d3416e5",
+    "name": "Montgomery St",
+    "short_name": "JC099",
+    "lon": -74.05099,
+    "lat": 40.71942,
+    "region_id": "70",
+    "capacity": 14,
+    "rental_uris": {
+     "android": "https://bkn.lft.to/lastmile_qr_scan",
+     "ios": "https://bkn.lft.to/lastmile_qr_scan"
+    },
+    "is_charging": false
+   },
+   {
+    "station_id": "66ddda59-0aca-11e7-82f6-3863bb44ef7c",
+    "name": "Jersey & 3rd",
+    "short_name": "JC074",
+    "lon": -74.04595255851744,
+    "lat": 40.72333158646436,
+    "region_id": "70",
+    "capacity": 14,
+    "rental_uris": {
+     "android": "https://bkn.lft.to/lastmile_qr_scan",
+     "ios": "https://bkn.lft.to/lastmile_qr_scan"
+    },
+    "is_charging": false
+   }
+  ]
+ },
+ "last_updated": 1798876639,
+ "ttl": 60,
+ "version": "2.3"
+}

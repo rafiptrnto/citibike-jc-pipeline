@@ -21,8 +21,8 @@ citibike-jc-pipeline/
 ├── .env.example            contoh alamat database; salin menjadi .env
 ├── data/
 │   ├── siapkan_data.py     mengunduh data mentah dan membuat hasil transform tanpa database
-│   ├── raw/                hasil extract, tanpa perubahan (tidak di-commit)
-│   └── processed/          hasil transform ETL (hanya contoh yang di-commit)
+│   ├── raw/                hasil extract asli; potongan tiap sumber di raw/contoh/
+│   └── processed/          hasil transform ETL Oktober dan November 2026
 ├── etl/                    extract.py, transform.py, validate.py, load.py, quality.py, run_etl.py, loop.py
 ├── elt/                    extract_load.py, extract.py, load.py, transform.py, mart.py, run_elt.py, loop.py
 ├── sql/

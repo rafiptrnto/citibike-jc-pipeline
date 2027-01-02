@@ -152,20 +152,25 @@ def _to_df(js, sumber):
     return w
 
 
-def extract_weather(start, end, today=None):
+def extract_weather(start, end, today=None, simpan_raw=False):
     """Cuaca per jam [start, end] (tanggal lokal). Arsip untuk tanggal lama,
-    forecast (dengan past_days) untuk beberapa hari terakhir."""
+    forecast (dengan past_days) untuk beberapa hari terakhir. simpan_raw=True menyimpan respons JSON asli."""
+    def simpan(js, jenis):
+        if simpan_raw:
+            _simpan_json_gz("weather", f"open_meteo_{jenis}_{start}_{end}.json.gz", js)
+        return _to_df(js, jenis)
+
     today = today or date.today()
     archive_end = min(end, today - timedelta(days=config.ARCHIVE_LAG_DAYS))
     parts = []
     if start <= archive_end:
-        parts.append(_to_df(get_json(config.ARCHIVE_URL, params={
+        parts.append(simpan(get_json(config.ARCHIVE_URL, params={
             "latitude": config.LAT, "longitude": config.LON,
             "start_date": str(start), "end_date": str(archive_end),
             "hourly": config.WEATHER_VARS, "timezone": config.TZ}), "archive"))
     if end > archive_end:
         past_days = min(92, max(1, (today - max(start, archive_end)).days + 1))
-        parts.append(_to_df(get_json(config.FORECAST_URL, params={
+        parts.append(simpan(get_json(config.FORECAST_URL, params={
             "latitude": config.LAT, "longitude": config.LON,
             "past_days": past_days, "forecast_days": 2,
             "hourly": config.WEATHER_VARS, "timezone": config.TZ}), "forecast"))
@@ -208,9 +213,9 @@ def extract_etl_source2(simpan_raw=True):
 
 
 def extract_etl_source3(start, end, today=None):
-    """Sumber 3 (pelengkap): cuaca per jam Open-Meteo (API JSON). Hasil mentah disimpan sebagai CSV."""
+    """Sumber 3 (pelengkap): cuaca per jam Open-Meteo (API JSON). Respons JSON asli disimpan, ditambah tabel CSV-nya."""
     mulai = datetime.now(timezone.utc)
-    df = extract_weather(start, end, today=today)
+    df = extract_weather(start, end, today=today, simpan_raw=True)
     jalur = RAW_DIR / "weather" / f"cuaca_{start}_{end}.csv"
     jalur.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(jalur, index=False)

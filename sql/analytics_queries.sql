@@ -1,5 +1,4 @@
 -- Query analitik warehouse ETL sesuai variasi pada panduan Bagian 6.3 (fact_station_30min, dim_station, dim_date, weather_hourly).
--- Query lama (Q1-Q9 laporan progres) tetap ada di queries_etl.sql.
 
 -- A1. Verifikasi jumlah baris setiap tabel dan kecocokannya dengan log transform
 select 'fact_station_30min' tabel, count(*) baris from fact_station_30min

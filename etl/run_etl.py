@@ -3,7 +3,7 @@
     python -m etl.run_etl stream            # tiap 10 menit (GitHub Actions)
     python -m etl.run_etl daily             # harian: cuaca + trip bulanan + uji kualitas
     python -m etl.run_etl trips|weather|quality
-    python -m etl.run_etl backfill-stream FILE.csv   # sekali: snapshot lama dari Drive/Colab
+    python -m etl.run_etl backfill-stream FILE.csv   # snapshot yang dikumpulkan sebelum pipeline aktif
     python -m etl.run_etl trips-ulang 202607 ...     # proses ulang bulan trip (aturan transformasi baru)
     python -m etl.run_etl perkaya                    # isi fitur/normalisasi/encoding pada baris lama
     python -m etl.run_etl potong YYYY-MM-DD          # buang fakta + cuaca sebelum tanggal (batas penyimpanan)

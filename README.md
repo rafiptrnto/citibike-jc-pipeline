@@ -31,14 +31,13 @@ citibike-jc-pipeline/
 │   ├── 001 sampai 005      skrip penyiapan skema
 │   └── elt/                00 (skema) sampai 06 (metadata): staging, join, fitur, mart, validasi
 ├── logs/                   ekspor log extract, transform, load, dan validasi
-├── notebooks/              notebook ETL, ELT, dan pengisian data streaming lama
+├── notebooks/              eksplorasi dan visualisasi data (hasil sudah ditampilkan)
 ├── dashboard/              tautan dan tangkapan layar dashboard
 ├── docs/                   diagram arsitektur, ERD, kamus data
 ├── eksperimen/             eksperimen ETL vs ELT dan hasilnya
 ├── ml/, banding/           model prediksi dan pengisi dashboard pembanding
 ├── demo/                   data dummy untuk peragaan; upload .csv ke demo/data/ (lihat demo/PANDUAN_DEMO.md)
 ├── tests/                  uji unit (tanpa database)
-├── handoff/, CLAUDE.md     catatan kerja dengan asisten AI
 └── .github/workflows/      penjadwalan otomatis
 ```
 
@@ -91,6 +90,7 @@ Pilihan lain:
 - `python data/siapkan_data.py 202610 202611`: data mentah dan hasil transform saja, tanpa database.
 - `python -m elt.extract_load 202610`: hanya memuat data mentah ELT.
 - `psql -d "$DATABASE_URL" -f sql/analytics_queries.sql`: delapan query analitik.
+- Eksplorasi data: [notebooks/eksplorasi_visualisasi.ipynb](notebooks/eksplorasi_visualisasi.ipynb).
 - Dashboard: lihat [dashboard/README.md](dashboard/README.md).
 
 Di GitHub Actions, `DATABASE_URL` dan `DATABASE_URL_ELT` disimpan sebagai *repository secret*.
@@ -124,7 +124,11 @@ Open-Meteo (cuaca)     ┘                                                      
 |---|---|---|
 | `etl-loop.yml` (utama) | Memicu dirinya sendiri tiap ±5,7 jam; cron 6 jam sebagai cadangan | Stream tiap 10 menit + job harian sekali sehari setelah 06.00 UTC (`etl/loop.py`) |
 | `etl-daily.yml` | Setiap kode ETL berubah; cron harian cadangan | Uji unit, cuaca 10 hari terakhir, file trip bulan baru (inkremental), uji kualitas |
-| `etl-stream.yml` | Manual | Satu snapshot GBFS (uji/demo) |
+| `etl-stream.yml` | Manual | Satu snapshot GBFS untuk uji |
+| `elt-loop.yml` | Sama dengan `etl-loop.yml` | Stream dan job harian ELT |
+| `elt-run.yml` | Manual | Satu bulan trip lewat jalur ELT |
+| `ml.yml` | Harian | Latih model dan isi dashboard pembanding |
+| `eksperimen.yml` | Manual | Eksperimen ETL vs ELT |
 | `demo-data.yml` | Upload/hapus .csv di `demo/data/`; manual | Peragaan dengan data dummy (`demo/PANDUAN_DEMO.md`) |
 | `tests.yml` | Setiap push | Uji unit |
 
@@ -145,10 +149,15 @@ Pipeline **ELT** memakai sumber yang sama dengan ETL, tetapi dimuat mentah dulu 
 | `elt/run_elt.py` | Integrasi E → L → T: `batch YYYYMM`, `stream`, `harian`, `backfill-stream FILE...` |
 | `elt/loop.py` | Loop tiap 10 menit di runner GitHub Actions (`elt-loop.yml`); `elt-run.yml` untuk batch bulanan manual |
 | `sql/002_elt_schema.sql` | Skema ELT (`raw_elt`, `elt`) |
-| `notebooks/backfill_streaming_elt_colab.ipynb` | Memuat snapshot streaming lama dari Drive ke ELT (sekali jalan) |
 
-Hasil verifikasi pada 29 Nov 2026: `elt.fact_station_30min` dan `public.fact_station_30min` (ETL) sama untuk Juli sampai Oktober, dan selisih November hanya satu slot waktu (108 baris) akibat celah pada sumber snapshot.
+Tabel fakta ETL dan ELT menghasilkan angka perjalanan yang identik untuk Oktober dan November 2026 (316.224 baris, 196.031 trip). Jumlah baris status stasiun sedikit berbeda karena ada snapshot yang terlewat di salah satu pipeline.
 
 ## Machine learning dan dashboard pembanding
 
 `ml.yml` berjalan harian: melatih model yang sama dari kedua warehouse (`ml/latih_model.py`), menyimpan metrik ke `ml_hasil` dan prediksi trip 24 jam ke `ml_prediksi`, lalu mengisi `dash.banding` (`banding/kumpulkan.py`) untuk dashboard "ETL vs ELT". Eksperimen terkontrol ada di `eksperimen/` (workflow `eksperimen.yml`).
+
+## Sumber data dan penggunaan AI
+
+Data perjalanan dan status stasiun berasal dari Citi Bike ([NYCBS Data Use Policy](https://citibikenyc.com/data-sharing-policy)), data cuaca dari [Open-Meteo](https://open-meteo.com) (CC BY 4.0).
+
+Sebagian kode, kueri, dan dokumentasi dibuat dengan bantuan AI generatif (Claude). Rinciannya tercantum pada halaman deklarasi di laporan akhir.
